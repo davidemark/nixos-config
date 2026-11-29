@@ -52,16 +52,24 @@ in
     }
 
     layout {
-        gaps 8
+        gaps 12
         default-column-width { proportion 1.0; }
         preset-column-widths {
+            proportion 0.33
             proportion 0.5
+            proportion 0.67
             proportion 1.0
         }
         focus-ring {
             width 2
             active-color "#8caaee"
             inactive-color "#414559"
+        }
+        shadow {
+            on
+            softness 20
+            spread 2
+            color "#00000055"
         }
     }
 
