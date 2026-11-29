@@ -1,5 +1,5 @@
 # Waybar config, one module for every host (style: waybar-style.nix). Same layout everywhere:
-#   workspaces | clock | [brightness] volume [microphone] [bluetooth] [network] [temperature] [battery]
+#   workspaces | clock | [brightness] volume (slider on hover) [microphone, wheel changes the volume] [bluetooth] [network] [temperature] [battery]
 # Modules that depend on the hardware are switched on per host with my.waybar.*. CPU, memory and
 # disk are not in the bar: the Mod+I popup (sysinfo-popup, scripts.nix) shows them for a few seconds.
 { config, lib, ... }:
@@ -12,7 +12,7 @@ let
   # Enabled modules, in layout order.
   right = lib.concatLists [
     (lib.optional cfg.backlight "backlight")
-    [ "pulseaudio" ]
+    [ "group/audio" ]
     (lib.optional cfg.microphone "pulseaudio#mic")
     (lib.optional cfg.bluetooth "bluetooth")
     (
@@ -83,6 +83,20 @@ let
       };
     };
 
+    # Output volume: the text always visible, the slider revealed on hover (drawer). "orientation": "inherit" keeps
+    # the group horizontal inside the horizontal bar (the default is orthogonal to the parent).
+    "group/audio" = {
+      orientation = "inherit";
+      drawer.transition-duration = 250;
+      modules = [ "pulseaudio" "pulseaudio/slider" ];
+    };
+
+    "pulseaudio/slider" = {
+      min = 0;
+      max = 100;
+      orientation = "horizontal";
+    };
+
     pulseaudio = {
       format = "{icon} {volume}%";
       format-muted = "󰝟 muted";
@@ -97,7 +111,10 @@ let
       format-source = "󰍬 {volume}%";
       format-source-muted = "󰍭 muted";
       on-click = "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
-      scroll-step = 5;
+      # No slider for the microphone: in waybar 0.15 the slider with target "source" reads the source but writes
+      # the volume of the output. The wheel on the module sets the input volume instead.
+      on-scroll-up = "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%+ -l 1.0";
+      on-scroll-down = "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-";
     };
 
     backlight = {
@@ -157,7 +174,7 @@ in
 {
   options.my.waybar = {
     backlight = lib.mkEnableOption "brightness module (laptop panel)";
-    microphone = lib.mkEnableOption "microphone module";
+    microphone = lib.mkEnableOption "microphone module (hosts with a microphone: t480, hp)";
     bluetooth = lib.mkEnableOption "bluetooth module";
     battery = lib.mkEnableOption "battery module";
     temperatureHwmon = lib.mkOption {
