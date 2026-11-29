@@ -29,7 +29,7 @@ in
       };
     };
 
-    # Idle: lock after 5 min, monitors off after 10 (niri wakes them on input). swayidle honours the Wayland
+    # Idle: lock after 3 min, monitors off after 10 (niri wakes them on input). swayidle honours the Wayland
     # idle-inhibit protocol, so a video in Brave or a call in the browser keeps the screen on. Lid close and suspend:
     # logind's default is suspend (also on mains power) and before-sleep locks first; the t480 ignores the lid. Idle suspend only with
     # my.idle.suspendOnBattery (t480): after 5 min, on battery, never while plugged in.
@@ -37,7 +37,7 @@ in
       enable = true;
       timeouts = [
         {
-          timeout = 300;
+          timeout = 180;
           command = "${pkgs.swaylock}/bin/swaylock -f";
         }
         {
@@ -47,7 +47,7 @@ in
       ] ++ lib.optional cfg.suspendOnBattery {
         # The script checks the power state when the timeout fires: plugged in means no suspend, whatever the
         # state was before. It does not retry until the next activity (plugging in later never suspends).
-        # Same 300 s as the lock: swaylock -f detaches only once it holds the lock, and before-sleep locks again.
+        # The lock (180 s) has fired by now, and before-sleep locks again.
         timeout = 300;
         command = "${suspendOnBattery}";
       };
