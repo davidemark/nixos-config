@@ -22,6 +22,9 @@
     };
   };
 
+  # Idle: lock after 5 min, monitors off after 10 (niri wakes them on input). swayidle honours the Wayland
+  # idle-inhibit protocol, so a video in Brave or a call in Vesktop keeps the screen on. Lid close and suspend:
+  # logind's default is suspend (also on mains power), and before-sleep locks first. No automatic suspend.
   services.swayidle = {
     enable = true;
     timeouts = [
@@ -36,6 +39,8 @@
     ];
     events = {
       before-sleep = "${pkgs.swaylock}/bin/swaylock -f";
+      # `loginctl lock-session` (and anything that asks logind to lock) locks the same way
+      lock = "${pkgs.swaylock}/bin/swaylock -f";
     };
   };
 }
