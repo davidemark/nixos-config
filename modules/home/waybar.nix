@@ -63,7 +63,9 @@ let
     clock = {
       format = "{:%H:%M}";
       format-alt = "{:%a %d %b %Y}";
-      tooltip-format = "<big>{:%B %Y}</big>\n<tt><small>{calendar}</small></tt>";
+      # Same shape as the example in the waybar man page. The calendar already has its own month header (calendar.format.months), so no
+      # extra title line. <tt> gives a monospace font, which the column alignment of the calendar needs.
+      tooltip-format = "<tt>{calendar}</tt>";
       calendar = {
         mode = "month";
         weeks-pos = "left";

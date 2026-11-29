@@ -45,6 +45,19 @@
       background: rgba(140, 170, 238, 0.1);
     }
 
+    /* Tooltips (the clock calendar): this file replaces waybar's default style, and the "*" rule above removes
+       border and radius from everything, so give the tooltip its own box and colours. */
+    tooltip {
+      background-color: rgba(48, 52, 70, 0.95);
+      border: 1px solid #8caaee;
+      border-radius: 8px;
+    }
+
+    tooltip label {
+      color: #c6d0f5;
+      padding: 6px 10px;
+    }
+
     #clock {
       color: #c6d0f5;
       font-weight: bold;
