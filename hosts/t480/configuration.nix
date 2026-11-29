@@ -49,6 +49,9 @@
 
   services.tailscale.enable = true;
 
+  # Speakers and microphone start muted at every login; the XF86AudioMute and XF86AudioMicMute keys unmute them.
+  my.audio.startMuted = true;
+
   # Closing the lid never suspends, on battery, on mains or docked (decision of DavideMark, 2026-11-29). niri turns
   # the internal panel off with the lid closed and the 5 minute swaylock still applies. The t480 stays on: watch the
   # heat if it goes in a bag. Only this host: the other hosts keep logind's default (suspend).
