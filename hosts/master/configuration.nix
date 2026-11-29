@@ -39,6 +39,5 @@
     obsidian
     prismlauncher
     qbittorrent
-    vesktop
   ];
 }

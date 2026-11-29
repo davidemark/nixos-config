@@ -30,7 +30,7 @@ in
     };
 
     # Idle: lock after 5 min, monitors off after 10 (niri wakes them on input). swayidle honours the Wayland
-    # idle-inhibit protocol, so a video in Brave or a call in Vesktop keeps the screen on. Lid close and suspend:
+    # idle-inhibit protocol, so a video in Brave or a call in the browser keeps the screen on. Lid close and suspend:
     # logind's default is suspend (also on mains power) and before-sleep locks first; the t480 ignores the lid. Idle suspend only with
     # my.idle.suspendOnBattery (t480): after 10 min, on battery, never while plugged in.
     services.swayidle = {

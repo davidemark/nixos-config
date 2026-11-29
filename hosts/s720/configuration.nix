@@ -73,6 +73,5 @@
     distrobox
     dwarf-fortress
     qbittorrent
-    vesktop
   ];
 }

@@ -50,12 +50,11 @@
 
   services.tailscale.enable = true;
 
-  # Electron apps (vesktop, vscode, obsidian) use the Wayland backend, as on the t480.
+  # Electron apps (vscode, obsidian) use the Wayland backend, as on the t480.
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
   environment.systemPackages = with pkgs; [
     distrobox
     obsidian
-    vesktop
   ];
 }
