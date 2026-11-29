@@ -87,4 +87,4 @@ A line that is safe on purpose can carry `secrets-ok` in a comment.
 
 ## License
 
-Copyright (c) 2026 Davide Mark Sardella. All rights reserved. See the LICENSE file.
+Released under the MIT License. See the LICENSE file.
