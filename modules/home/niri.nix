@@ -90,7 +90,7 @@ in
         Mod+Return { spawn "foot"; }
         Mod+Space { spawn "fuzzel"; }
         Mod+B { spawn "brave-origin"; }
-        Mod+D { spawn "vesktop"; }
+        Mod+D { spawn "brave-origin" "--app=https://discord.com/app"; }
         Mod+G { spawn "steam"; }
         Mod+Shift+G { spawn "heroic"; }
         Mod+T { spawn "thunar"; }
