@@ -93,6 +93,34 @@
       color: #626880;
     }
 
+    /* Volume slider in the drawer: fixed width and a thin track, so the bar height does not change. The handle
+       is hidden, click or drag on the track. */
+    #pulseaudio-slider {
+      padding: 0 8px;
+    }
+
+    #pulseaudio-slider trough {
+      min-width: 80px;
+      min-height: 6px;
+      border-radius: 3px;
+      background: #414559;
+    }
+
+    #pulseaudio-slider highlight {
+      min-height: 6px;
+      border-radius: 3px;
+      background: #8caaee;
+    }
+
+    #pulseaudio-slider slider {
+      min-width: 0;
+      min-height: 0;
+      opacity: 0;
+      background-image: none;
+      border: none;
+      box-shadow: none;
+    }
+
     #pulseaudio {
       color: #f4b8e4;
       padding: 0 6px;
