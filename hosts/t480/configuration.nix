@@ -52,6 +52,28 @@
   # Speakers and microphone start muted at every login; the XF86AudioMute and XF86AudioMicMute keys unmute them.
   my.audio.startMuted = true;
 
+  # The LEDs of the speaker-mute and mic-mute keys stay off, whatever the mute state (DavideMark, 2026-11-29: they were
+  # always on). Their kernel triggers (audio-mute, audio-micmute) would relight them on every toggle, so the
+  # triggers are detached ("none") and the brightness set to 0. A udev rule starts the unit when the LEDs appear
+  # (they may show up after boot), and the unit also runs after every resume. No visual feedback of the mute
+  # state any more: the waybar audio module still shows it.
+  services.udev.extraRules = ''
+    SUBSYSTEM=="leds", KERNEL=="platform::mute|platform::micmute", TAG+="systemd", ENV{SYSTEMD_WANTS}+="mute-leds-off.service"
+  '';
+  systemd.services.mute-leds-off = {
+    description = "Keep the mute key LEDs off";
+    wantedBy = [ "multi-user.target" "suspend.target" "hibernate.target" "hybrid-sleep.target" "suspend-then-hibernate.target" ];
+    after = [ "suspend.target" "hibernate.target" "hybrid-sleep.target" "suspend-then-hibernate.target" ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      for led in /sys/class/leds/platform::mute /sys/class/leds/platform::micmute; do
+        [ -d "$led" ] || continue
+        echo none > "$led/trigger"
+        echo 0 > "$led/brightness"
+      done
+    '';
+  };
+
   # Closing the lid never suspends, on battery, on mains or docked (decision of DavideMark, 2026-11-29). niri turns
   # the internal panel off with the lid closed and the 5 minute swaylock still applies. The t480 stays on: watch the
   # heat if it goes in a bag. Only this host: the other hosts keep logind's default (suspend).
