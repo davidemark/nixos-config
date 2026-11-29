@@ -4,6 +4,7 @@
   home.file.".config/foot/foot.ini".text = ''
     [main]
     font=JetBrainsMono Nerd Font:size=14
+    pad=12x12
 
     [colors-dark]
     alpha=0.9
