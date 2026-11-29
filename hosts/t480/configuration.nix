@@ -49,6 +49,15 @@
 
   services.tailscale.enable = true;
 
+  # Closing the lid never suspends, on battery, on mains or docked (decision of DavideMark, 2026-11-29). niri turns
+  # the internal panel off with the lid closed and the 5 minute swaylock still applies. The t480 stays on: watch the
+  # heat if it goes in a bag. Only this host: the other hosts keep logind's default (suspend).
+  services.logind.settings.Login = {
+    HandleLidSwitch = "ignore";
+    HandleLidSwitchExternalPower = "ignore";
+    HandleLidSwitchDocked = "ignore";
+  };
+
   services.tlp.enable = true;
   services.thermald.enable = true;
 
