@@ -15,7 +15,7 @@
 
   my.niri.touchpad = true;
 
-  # Suspend after 10 min idle on battery only (never plugged in)
+  # Suspend after 5 min idle on battery only (never plugged in)
   my.idle.suspendOnBattery = true;
 
   my.java.jdtlsXmx = "2g";
