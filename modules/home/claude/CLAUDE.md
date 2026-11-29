@@ -100,6 +100,10 @@ This file is deployed to `~/.claude/CLAUDE.md` on every machine. Source of truth
   `/etc/claude-sessions.conf`; to add a session add a line `claude-rc-<name>|dir` there. If it did not run, `systemctl start claude-sessions`.
   From any machine, `crc` (alias, script in `modules/home/scripts.nix`) opens a menu of the claude-rc sessions and attaches
   over ssh; `crc <name>` attaches directly, `crc -l` lists, `crc --start` recreates the missing ones.
+- Temporary sessions (`claude-rc-tmp-<topic>`, rule from DavideMark, 2026-11-29): persistence lives only in the second-brain; they do
+  not write in `sessions-log`. When DavideMark says the work is done or the session can close, it is deleted completely (tmux session,
+  local conversation file, nothing left in the log). Before closing, the session checks that everything worth keeping is in the vault.
+  The initial instructions of every temporary session must say this.
 - Where a new session opens: agree it with DavideMark before creating it. Default `/root/repositories`, so the session sees every
   repo (second-brain, my-cv, the project) as sibling folders; a single repo folder only when it must work on that repo alone.
 - Routing requests to the dedicated session (decision of DavideMark, 2026-11-09): he may write to one session (usually
