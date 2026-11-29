@@ -80,7 +80,7 @@ in
 
     screenshot-path "~/pictures/screenshots/screenshot_%Y-%m-%d_%H-%M-%S.png"
 
-    spawn-at-startup "waybar"
+    // waybar is off at login on every host: Mod+C starts it, and stops it again
     spawn-at-startup "mako"
     spawn-sh-at-startup "sleep 1 && ~/.local/bin/wallpaper start"
 
