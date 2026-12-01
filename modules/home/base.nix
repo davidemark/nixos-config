@@ -16,6 +16,7 @@
     ./scripts.nix
     ./wallpaper.nix
     ./claude.nix
+    ./git.nix
   ];
 
   home.username = "davidemark";
