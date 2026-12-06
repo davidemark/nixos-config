@@ -9,6 +9,7 @@
     ../../modules/common/dev.nix
     ../../modules/common/telegram.nix
     ../../modules/common/tor-browser.nix
+    ../../modules/common/ollama.nix
     ../../modules/common/audio.nix
     ../../modules/common/fonts.nix
     ../../modules/common/portal.nix

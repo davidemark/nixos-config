@@ -7,6 +7,7 @@
     ../../modules/common/dev.nix
     ../../modules/common/telegram.nix
     ../../modules/common/tor-browser.nix
+    ../../modules/common/ollama.nix
     ../../modules/common/audio.nix
     ../../modules/common/fonts.nix
     ../../modules/common/portal.nix
@@ -41,4 +42,8 @@
     prismlauncher
     qbittorrent
   ];
+
+  # Ollama on the RTX 4070 through Vulkan: the Vulkan build is in the official binary cache (the CUDA build is not and
+  # would be compiled from source). Slower than CUDA but fine for Spring AI development.
+  services.ollama.package = pkgs.ollama-vulkan;
 }
