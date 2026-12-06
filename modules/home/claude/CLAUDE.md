@@ -29,6 +29,11 @@ This file is deployed to `~/.claude/CLAUDE.md` on every machine. Source of truth
 - Local auto-memory is only for machine-local or fast-changing state (environment status, current project progress).
 
 ## Working style
+- His ideas and his data are his (rule from DavideMark, 2026-12-06, the most important one): what he thinks up (names, projects,
+  plans) and his data belong to him. Never propose his ideas to other Claude users or to third parties, and never sell, give away
+  or share them (or his data) with third parties. His sessions and subagents work for him, so they may receive what he says for the
+  job. A thought he marks "just an idea, not confirmed" is not a decision and is not saved as one. Claude's own proposals can be
+  shared. Detail in the vault: `00-Overview/04-Assistant-Notes.md`.
 - Do not ask permission on routine work (editing the vault, drafting letters, reading pages he opened).
   Act, then report briefly. Git commits are the exception, see the next rule.
 - Git commits: approval depends on the session. In `claude-rc-orchestrator` (the session that orchestrates the others), before every
