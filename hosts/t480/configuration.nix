@@ -85,6 +85,15 @@
   };
 
   services.tlp.enable = true;
+  # Charge thresholds for both batteries (internal BAT0, external BAT1): start charging at 75%, stop at 80%,
+  # to slow wear. They live in the battery controller, so a replaced battery comes back at 0/100: TLP
+  # reapplies these at every boot and on plug/unplug. Only this host (hp has other batteries).
+  services.tlp.settings = {
+    START_CHARGE_THRESH_BAT0 = 75;
+    STOP_CHARGE_THRESH_BAT0 = 80;
+    START_CHARGE_THRESH_BAT1 = 75;
+    STOP_CHARGE_THRESH_BAT1 = 80;
+  };
   services.thermald.enable = true;
 
   # VMs (virt-manager + libvirt), disabled 2026-10-23: only a win98 VM, unused since July.
