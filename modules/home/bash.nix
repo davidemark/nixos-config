@@ -14,6 +14,7 @@
       cc = "clear";
       crc = "$HOME/.local/bin/crc";
       nix-clean = "$HOME/.local/bin/nix-clean";
+      wol = "$HOME/.local/bin/wol";
       sync-roms = "$HOME/repositories/bash-scripts/sync-roms";
       la = "ls -lh --color=auto";
       lla = "ls -lah --color=auto";

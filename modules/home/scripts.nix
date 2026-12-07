@@ -31,4 +31,12 @@
     executable = true;
     source = ../../scripts/home/nix-clean.sh;
   };
+
+  # wol <name>: Wake-on-LAN, from this PC at home and through claude-rc elsewhere. The names and MAC
+  # addresses are in ~/.config/wol/hosts, written by hand on each machine: never in this repo.
+  # Same script as python-scripts/wake-on-lan (private repo): keep the two identical.
+  home.file.".local/bin/wol" = {
+    executable = true;
+    text = "#!${pkgs.python3}/bin/python3\n" + builtins.readFile ../../scripts/home/wol.py;
+  };
 }
