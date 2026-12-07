@@ -13,13 +13,15 @@
     ../../modules/home/waybar-style.nix
   ];
 
-  # BenQ EX2780Q on HDMI. TODO: check the output name with `niri msg outputs` after the install (HDMI-A-1 is the
-  # usual name; a wrong name is ignored by niri, the monitor then uses its preferred mode).
+  # BenQ EX2780Q on HDMI (a mode the connected screen lacks is ignored by niri).
   my.niri.outputs = [
     "output \"HDMI-A-1\" {"
     "    mode \"2560x1440@60.000\""
     "}"
   ];
 
-  # TODO: temperatureHwmon (k10temp path: `ls -d /sys/devices/pci*/*/hwmon`) and ethernetInterface once known.
+  my.waybar.wifiInterface = "wlp2s0";
+  my.waybar.ethernetInterface = "enp1s0";
+  # CPU sensor k10temp, chosen by device path (hwmonN numbers change at boot)
+  my.waybar.temperatureHwmon = "/sys/devices/pci0000:00/0000:00:18.3/hwmon";
 }
