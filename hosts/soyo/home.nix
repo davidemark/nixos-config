@@ -13,10 +13,11 @@
     ../../modules/home/waybar-style.nix
   ];
 
-  # BenQ EX2780Q on HDMI (a mode the connected screen lacks is ignored by niri).
+  # BenQ EX2780Q on HDMI, run at 1080p by choice (native is 2560x1440). A mode the connected screen lacks is
+  # ignored by niri.
   my.niri.outputs = [
     "output \"HDMI-A-1\" {"
-    "    mode \"2560x1440@60.000\""
+    "    mode \"1920x1080@60.000\""
     "}"
   ];
 
