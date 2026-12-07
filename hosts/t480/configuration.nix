@@ -38,16 +38,6 @@
   };
   networking.nameservers = [ "192.168.1.11" "8.8.8.8" ];
 
-  users.users.davidemark = {
-    # add "libvirtd" to extraGroups (in workstation.nix) with the VMs below
-    # claude-rc (its Claude sessions) can log in as this user, without port, agent or X11 forwarding. No root and
-    # no passwordless sudo: it works on the repos and reads state. No `from=` on purpose: a Tailscale 100.x address
-    # does not go in this public repo.
-    openssh.authorizedKeys.keys = [
-      "no-port-forwarding,no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILXgpPCH+zxH7F0uu5YS2CVxdZAydY4+gUffvFIWFhOY davidemark@claude-rc"
-    ];
-  };
-
   services.tailscale.enable = true;
 
   # Speakers and microphone start muted at every login; the XF86AudioMute and XF86AudioMicMute keys unmute them.

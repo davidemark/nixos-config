@@ -7,7 +7,6 @@
     ../../modules/home/kafka-dev.nix
     ../../modules/home/java-lsp.nix
     ../../modules/home/vscode.nix
-    ../../modules/home/ssh.nix
     ../../modules/home/niri.nix
     ../../modules/home/waybar.nix
     ../../modules/home/waybar-style.nix

@@ -1,6 +1,6 @@
 { config, pkgs, ... }:
 
-# SSH client config for the homelab. Each host has two names:
+# SSH client config for the homelab and the PCs, imported by every host (modules/home/base.nix). Each host has two names:
 #   <name>     LAN address, works at home
 #   <name>-ts  through Tailscale (MagicDNS short names, so no Tailscale IP is written in this public
 #              repo), works anywhere. zimablade and indigo are not in the tailnet, so they are
@@ -40,8 +40,16 @@
       "indigo-send" = { HostName = "192.168.1.13"; User = "indigo-send"; };
       "indigo-send-ts" = { HostName = "192.168.1.13"; User = "indigo-send"; ProxyJump = "homelab-ts"; };
 
+      # The PCs, same names on every PC. hp has no fixed address and no Tailscale, d3d3 no fixed address.
+      master = { HostName = "192.168.1.100"; User = "davidemark"; };
+      "master-ts" = { HostName = "master"; User = "davidemark"; };
       s720 = { HostName = "192.168.1.101"; User = "davidemark"; };
       "s720-ts" = { HostName = "s720"; User = "davidemark"; };
+      t480 = { HostName = "192.168.1.102"; User = "davidemark"; };
+      "t480-ts" = { HostName = "t480"; User = "davidemark"; };
+      soyo = { HostName = "192.168.1.103"; User = "davidemark"; };
+      "soyo-ts" = { HostName = "soyo"; User = "davidemark"; };
+      "d3d3-ts" = { HostName = "d3d3"; User = "davidemark"; };
     };
   };
 }

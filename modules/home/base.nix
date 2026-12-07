@@ -7,6 +7,7 @@
 {
   imports = [
     ./bash.nix
+    ./ssh.nix
     ./starship.nix
     ./foot.nix
     ./mako.nix
