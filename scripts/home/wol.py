@@ -9,10 +9,10 @@ The names are in ~/.config/wol/hosts (local to each machine, never in git), one 
   name xx:xx:xx:xx:xx:xx
 Lines starting with # are ignored. Use the MAC of the wired card.
 
-At home the packet is sent from this machine. Elsewhere claude-rc is asked to send it
-(over Tailscale, with its own copy of the file).
+At home the packet is sent from this machine. Elsewhere the relay (RELAY below) is asked to
+send it (over Tailscale, with its own copy of the file).
 """
-# The same file lives in python-scripts/wake-on-lan/wake_on_lan.py (private repo, used by claude-rc)
+# The same file lives in python-scripts/wake-on-lan/wake_on_lan.py (private repo, used by the relay)
 # and nixos-config/scripts/home/wol.py (public repo, the PCs): keep the two identical.
 import os
 import re
@@ -23,8 +23,9 @@ import sys
 HOSTS_FILE = os.path.expanduser("~/.config/wol/hosts")
 LAN_PREFIX = "192.168.1."
 BROADCAST = LAN_PREFIX + "255"
-RELAY_HOST = "claude-rc"
-RELAY_ALIAS = "claude-rc-ts"
+# The always-on machine at home that sends the packet when we are away: to move the job elsewhere,
+# change this line (it needs an SSH alias "<name>-ts", this script as `wol` and its own hosts file).
+RELAY = "claude-rc"
 # Machines that are always on at home, with the names known_hosts may use for them: their SSH host
 # keys tell our LAN apart from any other network that happens to use the same addresses.
 HOME_MARKERS = {
@@ -114,9 +115,9 @@ def send(name):
 
 
 def relay(name):
-    """Ask claude-rc to send the packet. Returns its exit status (255: not reachable)."""
+    """Ask the relay to send the packet. Returns its exit status (255: not reachable)."""
     try:
-        return subprocess.run(["ssh", "-o", "ConnectTimeout=8", RELAY_ALIAS,
+        return subprocess.run(["ssh", "-o", "ConnectTimeout=8", RELAY + "-ts",
                                "wol", "--direct", name]).returncode
     except OSError:
         return 255
@@ -135,16 +136,16 @@ def main(args):
     if len(args) != 1 or not NAME_RE.fullmatch(args[0]):
         fail("usage: wol <name> | wol -l")
     name = args[0]
-    if direct or socket.gethostname() == RELAY_HOST or at_home():
+    if direct or socket.gethostname() == RELAY or at_home():
         send(name)
         return 0
     status = relay(name)
     if status == 255 and on_lan():
-        print(f"wol: {RELAY_HOST} not reachable, sending on this network", file=sys.stderr)
+        print(f"wol: {RELAY} not reachable, sending on this network", file=sys.stderr)
         send(name)
         return 0
     if status == 255:
-        fail(f"{RELAY_HOST} not reachable (is Tailscale up?)")
+        fail(f"{RELAY} not reachable (is Tailscale up?)")
     return status
 
 
