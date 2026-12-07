@@ -24,8 +24,6 @@
       homelab = { HostName = "192.168.1.11"; User = "root"; };
       "homelab-ts" = { HostName = "homelab"; User = "root"; };
 
-      # From the LAN claude-rc may not answer (its Tailscale RouteAll issue, see the vault):
-      # use claude-rc-ts until it is fixed.
       "claude-rc" = { HostName = "192.168.1.12"; User = "root"; };
       "claude-rc-ts" = { HostName = "claude-rc"; User = "root"; };
 
