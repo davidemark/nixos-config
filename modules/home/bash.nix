@@ -29,6 +29,7 @@
       build-hp = "sudo nixos-rebuild switch --flake ~/repositories/nixos-config#hp";
       build-master = "sudo nixos-rebuild switch --flake ~/repositories/nixos-config#master";
       build-d3d3 = "sudo nixos-rebuild switch --flake ~/repositories/nixos-config#d3d3";
+      build-soyo = "sudo nixos-rebuild switch --flake ~/repositories/nixos-config#soyo";
     };
   };
 }
