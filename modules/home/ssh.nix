@@ -29,6 +29,11 @@
       "claude-rc" = { HostName = "192.168.1.12"; User = "root"; };
       "claude-rc-ts" = { HostName = "claude-rc"; User = "root"; };
 
+      # Home utilities container (Wake-on-LAN relay, used by the wol script). HostKeyAlias: one known_hosts
+      # entry for both names.
+      tools = { HostName = "192.168.1.14"; User = "root"; HostKeyAlias = "tools"; };
+      "tools-ts" = { HostName = "tools"; User = "root"; HostKeyAlias = "tools"; };
+
       zimablade = { HostName = "192.168.1.10"; User = "root"; };
       "zimablade-ts" = { HostName = "192.168.1.10"; User = "root"; ProxyJump = "homelab-ts"; };
 
