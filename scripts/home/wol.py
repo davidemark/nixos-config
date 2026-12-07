@@ -9,8 +9,11 @@ The names are in ~/.config/wol/hosts (local to each machine, never in git), one 
   name xx:xx:xx:xx:xx:xx
 Lines starting with # are ignored. Use the MAC of the wired card.
 
-At home the packet is sent from this machine. Elsewhere the relay (RELAY below) is asked to
-send it (over Tailscale, with its own copy of the file).
+At home, with the file, the packet is sent from this machine. Elsewhere, or on a machine without
+the file, the relay (RELAY below) is asked to send it (over SSH, with its own copy of the file).
+
+  wol --forced  for the relay's authorized_keys: restrict,command="/usr/local/bin/wol --forced"
+                Accepts only "wol -l" and "wol --direct <name>" from the SSH client.
 """
 # The same file lives in python-scripts/wake-on-lan/wake_on_lan.py (private repo, used by the relay)
 # and nixos-config/scripts/home/wol.py (public repo, the PCs): keep the two identical.
@@ -25,7 +28,7 @@ LAN_PREFIX = "192.168.1."
 BROADCAST = LAN_PREFIX + "255"
 # The always-on machine at home that sends the packet when we are away: to move the job elsewhere,
 # change this line (it needs an SSH alias "<name>-ts", this script as `wol` and its own hosts file).
-RELAY = "claude-rc"
+RELAY = "tools"
 # Machines that are always on at home, with the names known_hosts may use for them: their SSH host
 # keys tell our LAN apart from any other network that happens to use the same addresses.
 HOME_MARKERS = {
@@ -114,20 +117,40 @@ def send(name):
     print(f"Magic packet for {name} sent from {socket.gethostname()}")
 
 
-def relay(name):
-    """Ask the relay to send the packet. Returns its exit status (255: not reachable)."""
+def relay(*args):
+    """Run wol on the relay. Returns its exit status (255: not reachable)."""
     try:
         return subprocess.run(["ssh", "-o", "ConnectTimeout=8", RELAY + "-ts",
-                               "wol", "--direct", name]).returncode
+                               "wol", *args]).returncode
     except OSError:
         return 255
 
 
+def forced():
+    """Forced command of a restricted key: nothing but listing the names or waking one of them."""
+    fields = os.environ.get("SSH_ORIGINAL_COMMAND", "").split()
+    if fields == ["wol", "-l"]:
+        print("\n".join(load_hosts()))
+    elif len(fields) == 3 and fields[:2] == ["wol", "--direct"] and NAME_RE.fullmatch(fields[2]):
+        send(fields[2])
+    else:
+        fail("this key can only run 'wol -l' and 'wol --direct <name>'")
+    return 0
+
+
 def main(args):
+    if args == ["--forced"]:
+        return forced()
     if args in ([], ["-h"], ["--help"]):
         print(__doc__)
         return 0 if args else 1
+    is_relay = socket.gethostname() == RELAY
+    has_file = os.path.exists(HOSTS_FILE)
     if args == ["-l"]:
+        if not has_file and not is_relay:
+            status = relay("-l")
+            if status != 255:
+                return status
         print("\n".join(load_hosts()))
         return 0
     direct = args[0] == "--direct"
@@ -136,10 +159,10 @@ def main(args):
     if len(args) != 1 or not NAME_RE.fullmatch(args[0]):
         fail("usage: wol <name> | wol -l")
     name = args[0]
-    if direct or socket.gethostname() == RELAY or at_home():
+    if direct or is_relay or (has_file and at_home()):
         send(name)
         return 0
-    status = relay(name)
+    status = relay("--direct", name)
     if status == 255 and on_lan():
         print(f"wol: {RELAY} not reachable, sending on this network", file=sys.stderr)
         send(name)
