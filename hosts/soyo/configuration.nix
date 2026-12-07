@@ -5,6 +5,7 @@
   imports = [
     ./hardware-configuration.nix
     ../../modules/common/workstation.nix
+    ../../modules/common/remote-shutdown-key.nix
     ../../modules/common/base.nix
     ../../modules/common/dev.nix
     ../../modules/common/telegram.nix
