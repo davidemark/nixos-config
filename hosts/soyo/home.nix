@@ -20,6 +20,7 @@
     "}"
   ];
 
+  my.waybar.bluetooth = true;  # adapter hci0, system side in modules/common/bluetooth.nix
   my.waybar.wifiInterface = "wlp2s0";
   my.waybar.ethernetInterface = "enp1s0";
   # CPU sensor k10temp, chosen by device path (hwmonN numbers change at boot)
