@@ -12,11 +12,13 @@
     ../../modules/home/waybar-style.nix
   ];
 
-  # BenQ EX2780Q on HDMI, run at 1080p by choice (native is 2560x1440). A mode the connected screen lacks is
-  # ignored by niri.
+  # HDMI output, run at 1080p by choice (the BenQ EX2780Q is natively 2560x1440; now also a 1920x1080 TV).
+  # A mode the connected screen lacks is ignored by niri. scale is the one place to make everything (fuzzel,
+  # waybar, windows) bigger or smaller: 1.0 = normal, 1.5 = 50% bigger (TV seen from a distance).
   my.niri.outputs = [
     "output \"HDMI-A-1\" {"
     "    mode \"1920x1080@60.000\""
+    "    scale 1.5"
     "}"
   ];
 
