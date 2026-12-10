@@ -25,6 +25,14 @@
     };
   };
 
+  # Mod+Shift+B (hosts with modules/common/bluetooth.nix): Bluetooth on/off with a mako popup.
+  home.file.".local/bin/bluetooth-toggle" = {
+    executable = true;
+    source = pkgs.replaceVars ../../scripts/home/bluetooth-toggle.sh {
+      notify_send = "${pkgs.libnotify}/bin/notify-send";
+    };
+  };
+
   # nix-clean: delete old system generations, keeping the one in use and the previous one (rollback),
   # then collect the garbage and refresh the bootloader entries. Alias in bash.nix, same on every host.
   home.file.".local/bin/nix-clean" = {

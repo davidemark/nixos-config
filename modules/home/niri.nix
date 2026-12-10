@@ -1,6 +1,6 @@
 # niri: the same keyboard layout, look and key bindings on every host. What differs per host is set
 # with my.niri.* in hosts/<host>/home.nix.
-{ config, lib, ... }:
+{ config, lib, osConfig, ... }:
 
 let
   cfg = config.my.niri;
@@ -15,6 +15,10 @@ let
   ]);
   audioFallback = indented cfg.audioFallbackKeys;
   extraBinds = indented cfg.extraBinds;
+  # only where the system has Bluetooth (modules/common/bluetooth.nix)
+  bluetoothBind = lib.optionalString osConfig.hardware.bluetooth.enable (indented [
+    "Mod+Shift+B { spawn \"sh\" \"-c\" \"~/.local/bin/bluetooth-toggle\"; }"
+  ]);
 in
 {
   options.my.niri = {
@@ -92,7 +96,7 @@ in
         Mod+G { spawn "steam"; }
         Mod+Shift+G { spawn "heroic"; }
         Mod+T { spawn "thunar"; }
-        Mod+C { spawn "sh" "-c" "pkill waybar || waybar"; }
+        Mod+C { spawn "sh" "-c" "pkill waybar || waybar"; }${bluetoothBind}
         Mod+Q { close-window; }
         Mod+Shift+E { quit; }
         Mod+Escape { spawn "swaylock"; }
