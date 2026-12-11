@@ -42,23 +42,23 @@ in
     };
 
     # Idle: lock after 3 min, monitors off after 4 (niri wakes them on input). With my.idle.screensaver (fixed
-    # PCs): screensaver after 3 min, lock after 10, monitors off after 11. swayidle honours the Wayland
+    # PCs) a screensaver starts first, after 2 min. swayidle honours the Wayland
     # idle-inhibit protocol, so a video in Brave or a call in the browser keeps the screen on. Lid close and suspend:
     # logind's default is suspend (also on mains power) and before-sleep locks first; the t480 ignores the lid. Idle suspend only with
     # my.idle.suspendOnBattery (t480): after 5 min, on battery, never while plugged in.
     services.swayidle = {
       enable = true;
       timeouts = lib.optional cfg.screensaver {
-        timeout = 180;
+        timeout = 120;
         command = "${runScreensaver} start";
         resumeCommand = "${runScreensaver} stop";
       } ++ [
         {
-          timeout = if cfg.screensaver then 600 else 180;
+          timeout = 180;
           command = lockNow;
         }
         {
-          timeout = if cfg.screensaver then 660 else 240;
+          timeout = 240;
           command = "${niri} msg action power-off-monitors";
         }
       ] ++ lib.optional cfg.suspendOnBattery {

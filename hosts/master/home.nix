@@ -15,6 +15,6 @@
 
   my.waybar.bluetooth = true;  # system side in modules/common/bluetooth.nix
 
-  # Fixed PC: cmatrix after 3 min idle, lock after 10, monitors off after 11
+  # Fixed PC: cmatrix after 2 min idle, before the lock at 3
   my.idle.screensaver = true;
 }
