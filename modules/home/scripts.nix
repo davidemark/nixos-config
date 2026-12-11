@@ -33,6 +33,12 @@
     };
   };
 
+  # send-to <host> <file-or-folder> [dest]: rsync to another PC, LAN first, then Tailscale.
+  home.file.".local/bin/send-to" = {
+    executable = true;
+    source = ../../scripts/home/send-to.sh;
+  };
+
   # nix-clean: delete old system generations, keeping the one in use and the previous one (rollback),
   # then collect the garbage and refresh the bootloader entries. Alias in bash.nix, same on every host.
   home.file.".local/bin/nix-clean" = {

@@ -50,7 +50,7 @@ Per-host differences are options rather than copies: `my.niri.*` (outputs, touch
 - **Development**: JDK 25 and Maven, Neovim through nixvim with a Java language server, VS Code with the extensions declared once in `vscode.nix` (every host except `hp`), Kafka helpers, Podman with Docker compatibility.
 - **Gaming** (`t480`, `master`, `soyo`): Steam, gamescope, gamemode, MangoHud, Lutris, Heroic and OpenMW. `master` also has the proprietary NVIDIA driver.
 - **Apps and extras**: Telegram Desktop on every host except `hp`, Brave, Bluetooth where there is hardware for it.
-- **Scripts** (in `scripts/home`): `wol <name>` (Wake-on-LAN, with the list of PCs in a local file that is never committed), a wallpaper cycler, a system-info popup on `Mod+I`, a Bluetooth on/off toggle on `Mod+Shift+B`, `nix-clean` to prune old system generations, and the battery-aware suspend helper.
+- **Scripts** (in `scripts/home`): `wol <name>` (Wake-on-LAN, with the list of PCs in a local file that is never committed), `send-to <host> <path>` (resumable copy to another PC, LAN or Tailscale), a wallpaper cycler, a system-info popup on `Mod+I`, a Bluetooth on/off toggle on `Mod+Shift+B`, `nix-clean` to prune old system generations, and the battery-aware suspend helper.
 - **Housekeeping**: NetworkManager, Tailscale, weekly garbage collection with 30-day retention, `auto-optimise-store`.
 
 ## Build and switch

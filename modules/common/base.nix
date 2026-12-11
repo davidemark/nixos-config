@@ -75,6 +75,7 @@
     podman
     podman-compose
     rclone
+    rsync  # used by send-to, on both ends
     swaybg
     swayidle
     swaylock
