@@ -15,11 +15,12 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # HP Pavilion x2 Detachable (Atom x5-Z8300, Cherry Trail): it freezes now and then, even idle, and the journal
-  # just stops (no shutdown, no OOM). The deep C-states of these Atoms are a known cause. This is an attempt, not a
-  # confirmed fix: it costs some power and heat. If the freezes go on, also try processor.max_cstate=1, or disable
-  # the deep idle state by hand.
-  boot.kernelParams = [ "intel_idle.max_cstate=1" ];
+  # HP Pavilion x2 Detachable (Atom x5-Z8300, Cherry Trail): it freezes now and then, even idle and sometimes at boot
+  # when systemd starts (before the login), and the journal just stops (no shutdown, no OOM). The deep C-states of
+  # these Atoms are a known cause. This is an attempt, not a confirmed fix: it costs some power and heat. Kernel
+  # parameters, not a script, because they apply from the first moment of the boot. If the freezes go on, disable the
+  # deep idle states by hand.
+  boot.kernelParams = [ "intel_idle.max_cstate=1" "processor.max_cstate=1" ];
 
   networking.hostName = "hp";
 
