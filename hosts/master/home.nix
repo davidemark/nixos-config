@@ -12,4 +12,6 @@
 
   # Ultrawide 21:9 screen (stated by DavideMark, not checked with niri msg outputs)
   my.wallpaper.resolution = "3440x1440";
+
+  my.waybar.bluetooth = true;  # system side in modules/common/bluetooth.nix
 }
