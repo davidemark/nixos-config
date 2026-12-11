@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# screensaver start|stop: cmatrix full screen in a foot window, run by swayidle (modules/home/lock.nix).
+# It runs as a transient user unit, so "stop" kills foot and cmatrix together and nothing is left behind;
+# "start" returns at once (swayidle -w waits for its commands).
+systemctl=/run/current-system/sw/bin/systemctl
+
+case $1 in
+  start)
+    # nothing to draw behind the lock screen
+    @pgrep@ -x swaylock >/dev/null && exit 0
+    $systemctl --user is-active --quiet screensaver.service && exit 0
+    # cmatrix -s: any key quits; mouse movement is handled by the swayidle resume command
+    exec /run/current-system/sw/bin/systemd-run --user --quiet --collect --unit=screensaver \
+      @foot@ --app-id=screensaver --fullscreen --term=xterm-256color \
+      -o colors-dark.alpha=1.0 -o colors-dark.background=000000 -o pad=0x0 \
+      @cmatrix@ -s -b
+    ;;
+  stop)
+    $systemctl --user stop screensaver.service 2>/dev/null
+    exit 0
+    ;;
+  *)
+    echo "usage: screensaver start|stop" >&2
+    exit 2
+    ;;
+esac

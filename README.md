@@ -40,12 +40,12 @@ scripts/
 
 Flake inputs: `nixpkgs` (unstable), `home-manager`, `nixvim`, and `nix-cachyos-kernel` (used by `master` only).
 
-Per-host differences are options rather than copies: `my.niri.*` (outputs, touchpad, extra key bindings), `my.waybar.*` (which modules and network interfaces), `my.wallpaper.resolution`, `my.java.jdtlsXmx`, `my.idle.suspendOnBattery`, `my.audio.startMuted`.
+Per-host differences are options rather than copies: `my.niri.*` (outputs, touchpad, extra key bindings), `my.waybar.*` (which modules and network interfaces), `my.wallpaper.resolution`, `my.java.jdtlsXmx`, `my.idle.suspendOnBattery`, `my.idle.screensaver`, `my.audio.startMuted`.
 
 ## What is in it
 
 - **Desktop**: [niri](https://github.com/YaLTeR/niri) (scrollable-tiling Wayland compositor) with its config generated from `niri.nix`, [waybar](https://github.com/Alexays/Waybar), `mako` notifications, `fuzzel` launcher, `foot` terminal and a GTK theme, all in the Catppuccin Frappe palette. Waybar is off at login and toggles with `Mod+C`; the volume shows a slider on hover.
-- **Lock and idle**: `swaylock` and `swayidle`. The screen locks after 3 minutes and the monitors turn off after 4. With `my.idle.suspendOnBattery` (t480) the machine suspends after 5 minutes, only on battery, never on mains power. Locking also happens before sleep.
+- **Lock and idle**: `swaylock` and `swayidle`. The screen locks after 3 minutes and the monitors turn off after 4. Fixed PCs (`my.idle.screensaver`) show a `cmatrix` screensaver after 3 minutes, lock after 10 and turn the monitors off after 11. With `my.idle.suspendOnBattery` (t480) the machine suspends after 5 minutes, only on battery, never on mains power. Locking also happens before sleep.
 - **Audio**: PipeWire with RTKit. A user service sets the mute state of every sink and source at login: unmuted by default, muted with `my.audio.startMuted` (t480).
 - **Development**: JDK 25 and Maven, Neovim through nixvim with a Java language server, VS Code with the extensions declared once in `vscode.nix` (every host except `hp`), Kafka helpers, Podman with Docker compatibility.
 - **Gaming** (`t480`, `master`, `soyo`): Steam, gamescope, gamemode, MangoHud, Lutris, Heroic and OpenMW. `master` also has the proprietary NVIDIA driver.

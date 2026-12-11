@@ -10,4 +10,6 @@
     ../../modules/home/waybar-style.nix
   ];
 
+  # Fixed PC: cmatrix after 3 min idle, lock after 10, monitors off after 11
+  my.idle.screensaver = true;
 }
