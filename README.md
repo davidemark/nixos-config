@@ -19,9 +19,9 @@ The rule of the repo: what two machines share lives once, in a module; what diff
 |---|---|---|
 | `t480` | ThinkPad T480 | main laptop: development and some gaming, battery care, idle suspend on battery |
 | `master` | desktop with an NVIDIA RTX 4070 and an ultrawide monitor | main desktop and gaming, local LLMs |
-| `soyo` | SOYO M5 mini PC (Ryzen 3 4300U, 16 GB) | small desktop for development, games and local LLMs |
+| `soyo` | SOYO M5 mini PC (Ryzen 3 4300U, 16 GB) | small desktop for development, games and local LLMs; any screen but the BenQ monitor gets scale 1.25 at login; also the build machine for the `hp` |
 | `s720` | Fujitsu Futro S720 thin client (2 cores, 4 GB) | light desktop: terminal, Neovim, VS Code, Wake-on-LAN |
-| `hp` | laptop with 2 GB of RAM | secondary laptop, kept lean: no VS Code, no Telegram |
+| `hp` | HP Pavilion x2 Detachable (Atom x5-Z8300, 2 GB of RAM) | secondary laptop, kept lean: no VS Code, no Telegram; starts muted like the `t480`; built on another PC, see [below](#build-the-hp-from-another-pc) |
 | `d3d3` | Dell OptiPlex 790 USFF | desktop, not installed yet: its `hardware-configuration.nix` is still missing |
 
 Which optional parts each host has:
@@ -58,7 +58,25 @@ nix eval --raw .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath
 
 To move to newer packages: `nix flake update`, rebuild, and commit `flake.lock`.
 
-On a machine with little memory, enable a temporary swap file before a large rebuild.
+A machine with little memory (the `hp`) should not build its own system: see the next section.
+
+### Build the hp from another PC
+
+The `hp` has 2 GB of RAM and a rebuild on it already failed for lack of memory. Evaluate and build on a stronger PC with Nix (the `soyo`), then copy the result:
+
+```bash
+# on the build PC, in the repo
+nix build .#nixosConfigurations.hp.config.system.build.toplevel --no-link --print-out-paths
+nix copy --to ssh://<user>@hp /nix/store/<the-path-printed-above>
+
+# on the hp
+sudo nix-env -p /nix/var/nix/profiles/system --set /nix/store/<the-path>
+sudo /nix/store/<the-path>/bin/switch-to-configuration switch
+```
+
+The user that receives the copy must be trusted by Nix on the `hp` (`trusted-users`), or the paths must be signed; otherwise the copy is refused. For a quick check without building anything, `nix eval` as shown above is enough.
+
+Kernel parameters of the `hp`: `intel_idle.max_cstate=1` and `processor.max_cstate=1`. The machine freezes now and then, also during boot, and the deep C-states of the Cherry Trail Atom are a known cause. This is an attempt, not a confirmed fix: it costs some power and heat.
 
 ## What you get
 
