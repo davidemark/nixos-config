@@ -65,16 +65,13 @@ A machine with little memory (the `hp`) should not build its own system: see the
 The `hp` has 2 GB of RAM and a rebuild on it already failed for lack of memory. Evaluate and build on a stronger PC with Nix (the `soyo`), then copy the result:
 
 ```bash
-# on the build PC, in the repo
-nix build .#nixosConfigurations.hp.config.system.build.toplevel --no-link --print-out-paths
-nix copy --to ssh://<user>@hp /nix/store/<the-path-printed-above>
-
-# on the hp
-sudo nix-env -p /nix/var/nix/profiles/system --set /nix/store/<the-path>
-sudo /nix/store/<the-path>/bin/switch-to-configuration switch
+build-for hp       # on the build PC: git pull, then builds the system of the hp into ~/hp-system
+apply-from soyo    # on the hp: copies it from the soyo and prepares the next boot
 ```
 
-The user that receives the copy must be trusted by Nix on the `hp` (`trusted-users`), or the paths must be signed; otherwise the copy is refused. For a quick check without building anything, `nix eval` as shown above is enough.
+`apply-from` asks before copying and before the reboot, refuses a system built for another host, and checks the free space. The copy runs as root with `--no-check-sigs`, because the built path is not signed. When it is done, remove `~/hp-system` on the build PC and run `nix-clean`.
+
+For a quick check without building anything, `nix eval` as shown above is enough.
 
 Kernel parameters of the `hp`: `intel_idle.max_cstate=1` and `processor.max_cstate=1`. The machine freezes now and then, also during boot, and the deep C-states of the Cherry Trail Atom are a known cause. This is an attempt, not a confirmed fix: it costs some power and heat.
 
@@ -118,6 +115,7 @@ The scripts are plain files in `scripts/home/`, installed in `~/.local/bin` by h
 | Command | What it does |
 |---|---|
 | `send-to <host> <file-or-folder> [dest]` | copies to another PC with rsync, into `download` unless a destination is given. Tries the home network, then Tailscale. Run it again to resume an interrupted copy |
+| `build-for <host>` / `apply-from <builder>` | builds the system of another PC here, then (run on that PC) copies it and prepares the next boot; for PCs too small to build for themselves |
 | `nix-clean` | deletes old system generations, keeping the current and the previous one, then collects garbage. `-y` skips the question |
 | `wol <name>` | wakes a PC with Wake-on-LAN; `wol -l` lists the names. The list with the hardware addresses is a local file, never committed |
 | `crc [name]` | attaches to the tmux sessions on my development server |

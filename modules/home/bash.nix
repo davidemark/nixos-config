@@ -16,6 +16,8 @@
       nix-clean = "$HOME/.local/bin/nix-clean";
       wol = "$HOME/.local/bin/wol";
       send-to = "$HOME/.local/bin/send-to";
+      build-for = "$HOME/.local/bin/build-for";
+      apply-from = "$HOME/.local/bin/apply-from";
       sync-roms = "$HOME/repositories/bash-scripts/sync-roms";
       la = "ls -lh --color=auto";
       lla = "ls -lah --color=auto";

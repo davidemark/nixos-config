@@ -39,6 +39,17 @@
     source = ../../scripts/home/send-to.sh;
   };
 
+  # build-for <host> builds the system of another PC here; apply-from <builder>, run on that PC, copies it and
+  # prepares the next boot. For a PC that cannot build for itself (the hp, 2 GB of RAM).
+  home.file.".local/bin/build-for" = {
+    executable = true;
+    source = ../../scripts/home/build-for.sh;
+  };
+  home.file.".local/bin/apply-from" = {
+    executable = true;
+    source = ../../scripts/home/apply-from.sh;
+  };
+
   # nix-clean: delete old system generations, keeping the one in use and the previous one (rollback),
   # then collect the garbage and refresh the bootloader entries. Alias in bash.nix, same on every host.
   home.file.".local/bin/nix-clean" = {
