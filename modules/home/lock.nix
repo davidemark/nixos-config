@@ -12,7 +12,7 @@ let
   # Lock first, then close the screensaver, so the desktop never shows in between
   lockNow = if cfg.screensaver then "${lockCommand}; ${runScreensaver} stop" else lockCommand;
   # swayidle's PATH holds only bash: a bare "niri" is not found there
-  niri = if cfg.screensaver then "/run/current-system/sw/bin/niri" else "niri";
+  niri = "/run/current-system/sw/bin/niri";
   suspendOnBattery = pkgs.writeShellScript "suspend-on-battery" (builtins.readFile ../../scripts/home/suspend-on-battery.sh);
 in
 {
