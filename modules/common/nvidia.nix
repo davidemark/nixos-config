@@ -4,6 +4,12 @@
 {
   boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
 
+  # Binary cache of the nix-cachyos-kernel project, so the kernel is downloaded and not built here.
+  # Address and public key come from its docs/binary-cache.md (both are public). Only master imports
+  # this file. The cache must be active BEFORE the first build of the kernel: apply it once first.
+  nix.settings.substituters = [ "https://cache.lantian.pub/lantian" ];
+  nix.settings.trusted-public-keys = [ "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=" ];
+
   # Driver NVIDIA proprietario — necessario per RTX 4070, no nouveau
   services.xserver.videoDrivers = [ "nvidia" ];
 
