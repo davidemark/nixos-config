@@ -43,7 +43,7 @@
       "indigo-send" = { HostName = "192.168.1.13"; User = "indigo-send"; };
       "indigo-send-ts" = { HostName = "192.168.1.13"; User = "indigo-send"; ProxyJump = "homelab-ts"; };
 
-      # The PCs, same names on every PC. hp has no fixed address and no Tailscale, d3d3 no fixed address.
+      # The PCs, same names on every PC. hp and d3d3 have no fixed address yet.
       master = { HostName = "192.168.1.100"; User = "davidemark"; };
       "master-ts" = { HostName = "master"; User = "davidemark"; };
       s720 = { HostName = "192.168.1.101"; User = "davidemark"; };
@@ -52,6 +52,9 @@
       "t480-ts" = { HostName = "t480"; User = "davidemark"; };
       soyo = { HostName = "192.168.1.103"; User = "davidemark"; };
       "soyo-ts" = { HostName = "soyo"; User = "davidemark"; };
+      # TODO: the home address of the hp is not decided yet; until then "hp" is resolved by name.
+      hp = { User = "davidemark"; };
+      "hp-ts" = { HostName = "hp"; User = "davidemark"; };
       "d3d3-ts" = { HostName = "d3d3"; User = "davidemark"; };
     };
   };
