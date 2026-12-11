@@ -20,6 +20,9 @@ in
   options.my.idle.screensaver = lib.mkEnableOption "cmatrix screensaver before the lock (fixed PCs)";
 
   config = {
+    # also usable by hand from a terminal
+    home.packages = lib.optional cfg.screensaver pkgs.cmatrix;
+
     programs.swaylock = {
       enable = true;
       settings = {
