@@ -9,11 +9,12 @@ case $1 in
     # nothing to draw behind the lock screen
     @pgrep@ -x swaylock >/dev/null && exit 0
     $systemctl --user is-active --quiet screensaver.service && exit 0
-    # cmatrix -s: any key quits; mouse movement is handled by the swayidle resume command
+    # No cmatrix -s: it also quits on the resize foot makes when going full screen, so it closed at once.
+    # Any input is handled by the swayidle resume command.
     exec /run/current-system/sw/bin/systemd-run --user --quiet --collect --unit=screensaver \
       @foot@ --app-id=screensaver --fullscreen --term=xterm-256color \
       -o colors-dark.alpha=1.0 -o colors-dark.background=000000 -o pad=0x0 \
-      @cmatrix@ -s -b
+      @cmatrix@ -b
     ;;
   stop)
     $systemctl --user stop screensaver.service 2>/dev/null
