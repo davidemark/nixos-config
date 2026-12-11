@@ -13,13 +13,19 @@
   ];
 
   # BenQ EX2780Q on HDMI, run at 1080p by choice (native is 2560x1440). A mode the connected screen lacks is
-  # ignored by niri. No scale: 1.0 suits this 27 inch screen. For a temporary screen (a TV) use, until restart,
-  # `niri msg output HDMI-A-1 scale 1.5`.
+  # ignored by niri. No scale here: 1.0 suits this 27 inch screen. Any other screen gets 1.25 at login
+  # (scripts/home/external-screen-scale.py).
   my.niri.outputs = [
     "output \"HDMI-A-1\" {"
     "    mode \"1920x1080@60.000\""
     "}"
   ];
+
+  home.file.".local/bin/external-screen-scale" = {
+    executable = true;
+    text = "#!${pkgs.python3}/bin/python3\n" + builtins.readFile ../../scripts/home/external-screen-scale.py;
+  };
+  my.niri.extraStartup = [ "spawn-sh-at-startup \"~/.local/bin/external-screen-scale\"" ];
 
   my.waybar.bluetooth = true;  # adapter hci0, system side in modules/common/bluetooth.nix
   my.waybar.wifiInterface = "wlp2s0";

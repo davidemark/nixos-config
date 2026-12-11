@@ -15,6 +15,7 @@ let
   ]);
   audioFallback = indented cfg.audioFallbackKeys;
   extraBinds = indented cfg.extraBinds;
+  extraStartup = lib.concatMapStrings (line: "\n${line}") cfg.extraStartup;
   # only where the system has Bluetooth (modules/common/bluetooth.nix)
   bluetoothBind = lib.optionalString osConfig.hardware.bluetooth.enable (indented [
     "Mod+Shift+B { spawn \"sh\" \"-c\" \"~/.local/bin/bluetooth-toggle\"; }"
@@ -32,6 +33,11 @@ in
       type = lib.types.listOf lib.types.str;
       default = [ ];
       description = "Extra audio key bindings, placed after the XF86 mic mute binding.";
+    };
+    extraStartup = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Extra spawn-at-startup lines.";
     };
     extraBinds = lib.mkOption {
       type = lib.types.listOf lib.types.str;
@@ -86,7 +92,7 @@ in
 
     // waybar is off at login on every host: Mod+C starts it, and stops it again
     spawn-at-startup "mako"
-    spawn-sh-at-startup "sleep 1 && ~/.local/bin/wallpaper start"
+    spawn-sh-at-startup "sleep 1 && ~/.local/bin/wallpaper start"${extraStartup}
 
     binds {
         Mod+Return { spawn "foot"; }
