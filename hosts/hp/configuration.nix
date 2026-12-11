@@ -10,6 +10,7 @@
     ../../modules/common/fonts.nix
     ../../modules/common/portal.nix
     ../../modules/common/bluetooth.nix
+    ../../modules/common/indigo-diag.nix
   ];
 
   boot.loader.systemd-boot.enable = true;

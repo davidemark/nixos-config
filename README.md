@@ -21,22 +21,8 @@ The rule of the repo: what two machines share lives once, in a module; what diff
 | `master` | desktop with an NVIDIA RTX 4070 and an ultrawide monitor | main desktop and gaming, local LLMs |
 | `soyo` | SOYO M5 mini PC (Ryzen 3 4300U, 16 GB) | small desktop for development, games and local LLMs; any screen but the BenQ monitor gets scale 1.25 at login; also the build machine for the `hp` |
 | `s720` | Fujitsu Futro S720 thin client (2 cores, 4 GB) | light desktop: terminal, Neovim, VS Code, Wake-on-LAN |
-| `hp` | HP Pavilion x2 Detachable (Atom x5-Z8300, 2 GB of RAM) | secondary laptop, kept lean: no VS Code, no Telegram; starts muted like the `t480`; built on another PC, see [below](#build-the-hp-from-another-pc) |
+| `hp` | HP Pavilion x2 Detachable (Atom x5-Z8300, 2 GB of RAM) | secondary laptop, kept lean: no VS Code, no Telegram; starts muted like the `t480`; on Tailscale; built on another PC, see [below](#build-the-hp-from-another-pc) |
 | `d3d3` | Dell OptiPlex 790 USFF | desktop, not installed yet: its `hardware-configuration.nix` is still missing |
-
-Which optional parts each host has:
-
-| | t480 | master | soyo | s720 | hp | d3d3 |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| VS Code | ✓ | ✓ | ✓ | ✓ | | ✓ |
-| Telegram | ✓ | ✓ | ✓ | ✓ | | ✓ |
-| Java language server, Kafka helpers | ✓ | | ✓ | ✓ | | |
-| Steam and game launchers | ✓ | ✓ | ✓ | | | |
-| Ollama as a service | | ✓ | ✓ | | | |
-| Tor Browser | ✓ | ✓ | ✓ | | | |
-| Bluetooth | ✓ | ✓ | ✓ | | ✓ | |
-| Tailscale | ✓ | ✓ | ✓ | ✓ | | ✓ |
-| Screensaver (fixed PCs) | | ✓ | ✓ | ✓ | | ✓ |
 
 ## Quick start
 
