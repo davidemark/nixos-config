@@ -19,6 +19,9 @@
 
   services.tailscale.enable = true;
 
+  # Like the t480: speakers and microphone muted at every login (Bluetooth is off at boot already)
+  my.audio.startMuted = true;
+
   services.tlp.enable = true;
   services.thermald.enable = true;
 
