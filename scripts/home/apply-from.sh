@@ -63,13 +63,26 @@ fi
 
 [ $yes = 1 ] || ask "Copy it from $target and set it for the next boot?" || { echo "apply-from: stopped, nothing changed"; exit 0; }
 
-sudo -v || die "sudo failed"
 # root has no ssh config and no agent: use the ones of this user
 export NIX_SSHOPTS="-F $HOME/.ssh/config -i $HOME/.ssh/id_ed25519 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
-sudo env NIX_SSHOPTS="$NIX_SSHOPTS" nix --extra-experimental-features nix-command copy --no-check-sigs \
-  --from "ssh://$target" "$path" || die "the copy failed; nothing was changed (run it again to resume)"
-sudo nix-env -p /nix/var/nix/profiles/system --set "$path" || die "cannot set the system profile"
-sudo "$path/bin/switch-to-configuration" boot || die "switch-to-configuration failed"
+# One sudo for all three steps: the copy can take long (and asks for the key passphrase), so a second
+# sudo afterwards would find its timestamp expired and stop the script half way.
+sudo env NIX_SSHOPTS="$NIX_SSHOPTS" bash -c '
+  nix --extra-experimental-features nix-command copy --no-check-sigs --from "ssh://$1" "$2" || exit 10
+  nix-env -p /nix/var/nix/profiles/system --set "$2" || exit 11
+  "$2/bin/switch-to-configuration" boot || exit 12
+' apply-from "$target" "$path"
+rc=$?
+case $rc in
+  0) ;;
+  10) die "the copy failed; nothing was changed (run it again to resume)" ;;
+  11|12)
+    echo "apply-from: the copy is done but a later step failed. To finish by hand:" >&2
+    echo "  sudo nix-env -p /nix/var/nix/profiles/system --set $path" >&2
+    echo "  sudo $path/bin/switch-to-configuration boot" >&2
+    exit 1 ;;
+  *) die "sudo or the copy stopped (exit $rc); nothing was changed unless the copy finished (run it again)" ;;
+esac
 
 echo "apply-from: done. The new system starts at the next boot."
 if [ $reboot = 1 ] || ask "Reboot now?"; then
