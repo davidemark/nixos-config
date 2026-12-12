@@ -24,10 +24,9 @@
 
   networking.hostName = "master";
 
-  # Static IP — verify interface name with: ip link show (desktop NICs vary)
-  # TODO: replace enp3s0 with actual interface name if different
-  networking.networkmanager.unmanaged = [ "interface-name:enp3s0" ];
-  networking.interfaces.enp3s0 = {
+  # Static IP on the wired card (interface name read on the machine, 2026-12-12: eno1).
+  networking.networkmanager.unmanaged = [ "interface-name:eno1" ];
+  networking.interfaces.eno1 = {
     useDHCP = false;
     ipv4.addresses = [{ address = "192.168.1.100"; prefixLength = 24; }];
   };
