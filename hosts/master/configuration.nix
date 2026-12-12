@@ -33,6 +33,29 @@
   networking.defaultGateway = "192.168.1.1";
   networking.nameservers = [ "192.168.1.11" "8.8.8.8" ];
 
+  # With the cable unplugged the static default route (metric 0) stayed next to the Wi-Fi one ("linkdown") and could
+  # win over it, killing IPv4. Same fix as on the t480: tell the kernel to skip routes on a link that is down.
+  boot.kernel.sysctl = {
+    "net.ipv4.conf.all.ignore_routes_with_linkdown" = 1;
+    "net.ipv4.conf.default.ignore_routes_with_linkdown" = 1;
+    "net.ipv4.conf.eno1.ignore_routes_with_linkdown" = 1;
+  };
+
+  # Wake-on-LAN on the wired card (for the bot's /wake and the `wol` command), as on soyo: the .link file alone may
+  # leave the card on "Wake-on: d", so a oneshot service sets it again at boot. The BIOS option must be on too.
+  # Check after the rebuild: `sudo ethtool eno1 | grep Wake-on` must say "Wake-on: g". The MAC never goes in this repo.
+  networking.interfaces.eno1.wakeOnLan.enable = true;
+  systemd.services.wol-eno1 = {
+    description = "Enable Wake-on-LAN on eno1";
+    after = [ "sys-subsystem-net-devices-eno1.device" ];
+    bindsTo = [ "sys-subsystem-net-devices-eno1.device" ];
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.ethtool}/bin/ethtool -s eno1 wol g";
+    };
+  };
+
   services.tailscale.enable = true;
 
   environment.systemPackages = with pkgs; [
