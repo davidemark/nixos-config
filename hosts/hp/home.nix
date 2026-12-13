@@ -10,8 +10,9 @@
     ../../modules/home/waybar-style.nix
   ];
 
-  # No clangd on the hp for now: clang-tools is about 2 GiB and the eMMC has little room (decision pending).
-  my.c.clangd = false;
+  # clangd is on here too (the default of c-dev.nix): DavideMark chose it on 2026-12-13, the eMMC has about 14 GB
+  # free after nix-clean. Note: clang-tools is ~2 GiB on disk and clangd is heavy on the 1.8 GB of RAM; if nvim
+  # gets slow or the hp swaps, set my.c.clangd = false here.
 
   my.niri.touchpad = true;
 

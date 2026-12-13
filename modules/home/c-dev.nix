@@ -1,7 +1,8 @@
 # C programming on every PC, mainly with Neovim: gcc, make, gdb, pkg-config and bear (compile_commands.json for
 # the language server), clangd through nixvim, and :Termdebug (built into Neovim) on top of gdb.
 # clangd comes from clang-tools, about 2 GiB of closure: a host short on disk turns it off with
-# my.c.clangd = false (the hp does, until DavideMark decides). Treesitter already has the C grammar.
+# my.c.clangd = false (no host does today; the hp has it on by choice of DavideMark, 2026-12-13, but its 1.8 GB of
+# RAM is tight for clangd). Treesitter already has the C grammar.
 { config, lib, pkgs, ... }:
 
 {
