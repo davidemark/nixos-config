@@ -16,6 +16,8 @@
   fileSystems."/" =
     { device = "/dev/disk/by-uuid/eb217e38-a197-4aba-9c94-f5136262239a";
       fsType = "ext4";
+      # noatime: no write on every read (added by hand, keep it if the file is regenerated)
+      options = [ "noatime" ];
     };
 
   fileSystems."/boot" =

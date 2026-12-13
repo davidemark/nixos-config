@@ -30,6 +30,12 @@
   # Like the t480: speakers and microphone muted at every login (Bluetooth is off at boot already)
   my.audio.startMuted = true;
 
+  # Fewer writes to the eMMC (29 GB, the system stays on it: no microSD). Weekly trim helps the controller wear-level;
+  # the journal is capped but NOT volatile, because the logs of the previous boot (journalctl -b -1) are what explains
+  # the freezes. No swapfile, no /tmp on tmpfs, no higher commit= on purpose (a freeze would lose more data).
+  services.fstrim.enable = true;
+  services.journald.extraConfig = "SystemMaxUse=100M";
+
   services.tlp.enable = true;
   services.thermald.enable = true;
 
