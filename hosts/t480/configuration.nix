@@ -40,7 +40,7 @@
 
   services.tailscale.enable = true;
 
-  # Speakers and microphone start muted at every login; the XF86AudioMute and XF86AudioMicMute keys unmute them.
+  # Speakers and microphone start muted at every login; the XF86AudioMute and XF86AudioMicMute keys (and Shift+XF86AudioMute for the mic) unmute them.
   my.audio.startMuted = true;
 
   # The LEDs of the speaker-mute and mic-mute keys stay off, whatever the mute state (DavideMark, 2026-11-29: they were
