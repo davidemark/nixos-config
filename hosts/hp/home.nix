@@ -4,10 +4,14 @@
   imports = [
     ../../modules/home/base.nix
     ../../modules/home/neovim.nix
+    ../../modules/home/c-dev.nix
     ../../modules/home/niri.nix
     ../../modules/home/waybar.nix
     ../../modules/home/waybar-style.nix
   ];
+
+  # No clangd on the hp for now: clang-tools is about 2 GiB and the eMMC has little room (decision pending).
+  my.c.clangd = false;
 
   my.niri.touchpad = true;
 

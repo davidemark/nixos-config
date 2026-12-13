@@ -4,6 +4,7 @@
   imports = [
     ../../modules/home/base.nix
     ../../modules/home/neovim.nix
+    ../../modules/home/c-dev.nix
     ../../modules/home/kafka-dev.nix
     ../../modules/home/java-lsp.nix
     ../../modules/home/vscode.nix
