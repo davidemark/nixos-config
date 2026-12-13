@@ -34,7 +34,7 @@
   # the journal is capped but NOT volatile, because the logs of the previous boot (journalctl -b -1) are what explains
   # the freezes. No swapfile, no /tmp on tmpfs, no higher commit= on purpose (a freeze would lose more data).
   services.fstrim.enable = true;
-  services.journald.extraConfig = "SystemMaxUse=100M";
+  services.journald.settings.Journal.SystemMaxUse = "100M";
 
   services.tlp.enable = true;
   services.thermald.enable = true;
