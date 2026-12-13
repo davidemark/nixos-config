@@ -20,7 +20,4 @@
   # route, which is the static one on the unplugged cable, and said "Wi-Fi off" while the Wi-Fi was working.
   my.waybar.ethernetInterface = "eno1";
   my.waybar.wifiInterface = "wlp10s0";
-
-  # Fixed PC: cmatrix after 2 min idle, before the lock at 3
-  my.idle.screensaver = true;
 }

@@ -17,7 +17,11 @@ let
 in
 {
   options.my.idle.suspendOnBattery = lib.mkEnableOption "suspend after 5 minutes idle, only while on battery (laptops)";
-  options.my.idle.screensaver = lib.mkEnableOption "cmatrix screensaver before the lock (fixed PCs)";
+  options.my.idle.screensaver = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "cmatrix screensaver after 2 minutes idle, before the lock at 3 (every PC; a host turns it off with false).";
+  };
 
   config = {
     # also usable by hand from a terminal
@@ -44,8 +48,8 @@ in
       };
     };
 
-    # Idle: lock after 3 min, monitors off after 4 (niri wakes them on input). With my.idle.screensaver (fixed
-    # PCs) a screensaver starts first, after 2 min. swayidle honours the Wayland
+    # Idle: lock after 3 min, monitors off after 4 (niri wakes them on input). With my.idle.screensaver (on by default,
+    # every PC) a screensaver starts first, after 2 min. swayidle honours the Wayland
     # idle-inhibit protocol, so a video in Brave or a call in the browser keeps the screen on. Lid close and suspend:
     # logind's default is suspend (also on mains power) and before-sleep locks first; the t480 ignores the lid. Idle suspend only with
     # my.idle.suspendOnBattery (t480): after 5 min, on battery, never while plugged in.

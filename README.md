@@ -64,7 +64,7 @@ Kernel parameters of the `hp`: `intel_idle.max_cstate=1` and `processor.max_csta
 ## What you get
 
 - **Desktop**: [niri](https://github.com/YaLTeR/niri), a scrollable-tiling Wayland compositor, with [waybar](https://github.com/Alexays/Waybar), `mako` notifications, the `fuzzel` launcher, the `foot` terminal and a GTK theme, all in the Catppuccin Frappe palette. Waybar is off at login and toggles with `Mod+C`.
-- **Lock and idle**: the screen locks after 3 minutes and the monitors turn off after 4. Fixed PCs also show a `cmatrix` screensaver after 2 minutes. A playing video or a call keeps the screen on, and the screen always locks before sleep. The `t480` also suspends after 5 minutes idle, only on battery.
+- **Lock and idle**: the screen locks after 3 minutes and the monitors turn off after 4. Every PC also shows a `cmatrix` screensaver after 2 minutes (`my.idle.screensaver = false` turns it off). A playing video or a call keeps the screen on, and the screen always locks before sleep. The `t480` also suspends after 5 minutes idle, only on battery.
 - **Audio**: PipeWire. The mute state is set at every login (the `t480` starts muted).
 - **Development**: Go, JDK 25 with Maven, Node.js, Python, Neovim configured through [nixvim](https://github.com/nix-community/nixvim), VS Code with one shared list of extensions, Podman with Docker compatibility.
 - **Gaming**: Steam, gamescope, gamemode, MangoHud, Lutris, Heroic and OpenMW. `master` uses the proprietary NVIDIA driver and the CachyOS kernel.
@@ -143,7 +143,7 @@ Differences between hosts are options, not copies:
 |---|---|
 | `my.niri.*` | screen outputs, touchpad, extra key bindings and startup commands |
 | `my.waybar.*` | which modules are shown, network interfaces, temperature sensor |
-| `my.idle.screensaver` | the screensaver before the lock |
+| `my.idle.screensaver` | the screensaver before the lock (on by default) |
 | `my.idle.suspendOnBattery` | suspend when idle on battery |
 | `my.audio.startMuted` | start the session muted |
 | `my.wallpaper.resolution` | which wallpaper folder to use |

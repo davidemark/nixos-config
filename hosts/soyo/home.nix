@@ -33,7 +33,4 @@
   my.waybar.ethernetInterface = "enp1s0";
   # CPU sensor k10temp, chosen by device path (hwmonN numbers change at boot)
   my.waybar.temperatureHwmon = "/sys/devices/pci0000:00/0000:00:18.3/hwmon";
-
-  # Fixed PC: cmatrix after 2 min idle, before the lock at 3
-  my.idle.screensaver = true;
 }

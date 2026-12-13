@@ -10,7 +10,4 @@
     ../../modules/home/waybar.nix
     ../../modules/home/waybar-style.nix
   ];
-
-  # Fixed PC: cmatrix after 2 min idle, before the lock at 3
-  my.idle.screensaver = true;
 }
