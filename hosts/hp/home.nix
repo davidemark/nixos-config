@@ -6,6 +6,7 @@
     ../../modules/home/neovim.nix
     ../../modules/home/c-dev.nix
     ../../modules/home/niri.nix
+    ../../modules/home/osk.nix
     ../../modules/home/waybar.nix
     ../../modules/home/waybar-style.nix
   ];

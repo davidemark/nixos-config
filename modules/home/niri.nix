@@ -15,6 +15,7 @@ let
   ]);
   audioFallback = indented cfg.audioFallbackKeys;
   extraBinds = indented cfg.extraBinds;
+  extraConfig = indented cfg.extraConfig;
   extraStartup = lib.concatMapStrings (line: "\n${line}") cfg.extraStartup;
   # only where the system has Bluetooth (modules/common/bluetooth.nix)
   bluetoothBind = lib.optionalString osConfig.hardware.bluetooth.enable (indented [
@@ -33,6 +34,11 @@ in
       type = lib.types.listOf lib.types.str;
       default = [ ];
       description = "Extra audio key bindings, placed after the XF86 mic mute binding.";
+    };
+    extraConfig = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Extra top-level blocks at the end of the config (e.g. switch-events).";
     };
     extraStartup = lib.mkOption {
       type = lib.types.listOf lib.types.str;
@@ -181,5 +187,6 @@ in
         Print { screenshot; }
         Ctrl+Print { screenshot-screen; }${extraBinds}
     }
+${extraConfig}
   '';
 }
