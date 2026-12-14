@@ -21,7 +21,7 @@ The rule of the repo: what two machines share lives once, in a module; what diff
 | `master` | desktop with an NVIDIA RTX 4070 and an ultrawide monitor | main desktop and gaming, local LLMs |
 | `soyo` | SOYO M5 mini PC (Ryzen 3 4300U, 16 GB) | small desktop for development, games and local LLMs; any screen but the BenQ monitor gets scale 1.25 at login; also the build machine for the `hp` |
 | `s720` | Fujitsu Futro S720 thin client (2 cores, 4 GB) | light desktop: terminal, Neovim, VS Code, Wake-on-LAN |
-| `hp` | HP Pavilion x2 Detachable (Atom x5-Z8300, 2 GB of RAM) | secondary laptop, kept lean: no VS Code, no Telegram; starts muted like the `t480`; on Tailscale; built on another PC, see [below](#build-the-hp-from-another-pc) |
+| `hp` | HP Pavilion x2 Detachable (Atom x5-Z8300, 2 GB of RAM) | secondary laptop and tablet, kept lean: no VS Code, no Telegram; starts muted like the `t480`; on-screen keyboard; on Tailscale; built on another PC, see [below](#build-the-hp-from-another-pc) |
 | `d3d3` | Dell OptiPlex 790 USFF | desktop, not installed yet: its `hardware-configuration.nix` is still missing |
 
 ## Quick start
@@ -61,12 +61,21 @@ For a quick check without building anything, `nix eval` as shown above is enough
 
 Kernel parameters of the `hp`: `intel_idle.max_cstate=1` and `processor.max_cstate=1`. The machine freezes now and then, also during boot, and the deep C-states of the Cherry Trail Atom are a known cause. This is an attempt, not a confirmed fix: it costs some power and heat.
 
+Writes to the 29 GB eMMC are kept low, and the system stays on it: weekly `fstrim`, a journal capped at 100 MB that is still persistent (the logs of the previous boot are what explains a freeze), and `noatime` on the root. There is no swap file, no `/tmp` on tmpfs and no longer `commit=` on purpose.
+
+### On-screen keyboard and microphone keys (hp)
+
+`modules/home/osk.nix` runs [wvkbd](https://github.com/jjsullivan5196/wvkbd) (mobile layout) on request through the `osk` command: `osk show|hide|toggle|size|status`. niri shows it when the keyboard is detached (the tablet-mode switch) and hides it when the keyboard is attached. `size` switches between a tall and a low keyboard; wvkbd cannot resize while it runs, so the script restarts it. The heights are set at the top of `scripts/home/osk.sh`. There is no edge swipe and no long press, on purpose.
+
+With `Shift` held, the hp keyboard sends `F6`, `F7` and `F8` instead of the XF86 audio keys, so the shared microphone bindings do not fire there. The hp has its own: `Shift+F6` mutes the microphone, `Shift+F7` lowers it and `Shift+F8` raises it (tested on the hp).
+
 ## What you get
 
 - **Desktop**: [niri](https://github.com/YaLTeR/niri), a scrollable-tiling Wayland compositor, with [waybar](https://github.com/Alexays/Waybar), `mako` notifications, the `fuzzel` launcher, the `foot` terminal and a GTK theme, all in the Catppuccin Frappe palette. Waybar is off at login and toggles with `Mod+C`.
 - **Lock and idle**: the screen locks after 3 minutes and the monitors turn off after 4. Every PC also shows a `cmatrix` screensaver after 2 minutes (`my.idle.screensaver = false` turns it off). A playing video or a call keeps the screen on, and the screen always locks before sleep. The `t480` also suspends after 5 minutes idle, only on battery.
 - **Audio**: PipeWire. The mute state is set at every login (the `t480` starts muted).
 - **Development**: Go, JDK 25 with Maven, Node.js, Python, Neovim configured through [nixvim](https://github.com/nix-community/nixvim), VS Code with one shared list of extensions, Podman with Docker compatibility.
+- **C**: on every PC, `modules/home/c-dev.nix` adds `gcc`, `gnumake`, `gdb`, `pkg-config` and `bear` (for `compile_commands.json`: `bear -- make`), and clangd as the C language server in Neovim. clangd comes from `clang-tools` (about 2 GiB) and is on by default; a host turns it off with `my.c.clangd = false`. `Space d g` starts `Termdebug`, gdb inside Neovim. Treesitter already has the C grammar.
 - **Gaming**: Steam, gamescope, gamemode, MangoHud, Lutris, Heroic and OpenMW. `master` uses the proprietary NVIDIA driver and the CachyOS kernel.
 - **Local LLMs**: Ollama listening on localhost only; models are pulled by hand.
 - **SSH**: one list of public keys shared by all PCs, and the same host aliases everywhere (`<name>` on the home network, `<name>-ts` through Tailscale).
@@ -91,8 +100,12 @@ Kernel parameters of the `hp`: `intel_idle.max_cstate=1` and `processor.max_csta
 | `Mod+W` | next wallpaper |
 | `Mod+Shift+B` | Bluetooth on or off (hosts with Bluetooth; it is off at boot) |
 | `Mod+Escape` | lock the screen |
+| `Mod+Y` / `Mod+Shift+Y` | on-screen keyboard: show or hide / tall or low (`hp` only) |
 | `Mod+Shift+E` | leave niri |
 | `Print` | screenshot |
+| volume and mute keys | speakers; `Shift` with them: the microphone (works while locked) |
+| `XF86AudioMicMute` | mute the microphone |
+| `Shift+F6` / `Shift+F7` / `Shift+F8` | microphone mute / volume down / volume up (`hp` only, where `Shift` turns the volume keys into `F6`-`F8`) |
 
 ## Commands
 
@@ -104,6 +117,7 @@ The scripts are plain files in `scripts/home/`, installed in `~/.local/bin` by h
 | `build-for <host>` / `apply-from <builder>` | builds the system of another PC here, then (run on that PC) copies it and prepares the next boot; for PCs too small to build for themselves |
 | `nix-clean` | deletes old system generations, keeping the current and the previous one, then collects garbage. `-y` skips the question |
 | `wol <name>` | wakes a PC with Wake-on-LAN; `wol -l` lists the names. The list with the hardware addresses is a local file, never committed |
+| `osk show\|hide\|toggle\|size\|status` | on-screen keyboard (`hp` only, see [above](#on-screen-keyboard-and-microphone-keys-hp)) |
 | `crc [name]` | attaches to the tmux sessions on my development server |
 | `indigo-send <file>` | sends a PDF or an image to my Telegram bot, after a confirmation |
 | `kafka-up`, `kafka-ui-up`, `kafka-down` | local Kafka broker with Podman (hosts with the Kafka helpers) |
@@ -129,7 +143,8 @@ modules/
   home/                        # home-manager modules
     base.nix                   # what every host has: bash, ssh, git, foot, mako, lock, scripts, ...
     niri.nix waybar.nix waybar-style.nix                 # desktop
-    neovim.nix vscode.nix java-lsp.nix kafka-dev.nix     # development
+    neovim.nix c-dev.nix vscode.nix java-lsp.nix kafka-dev.nix   # development
+    osk.nix                                              # on-screen keyboard (hp)
 scripts/
   home/                        # scripts installed into ~/.local/bin
   check-secrets.sh install-hooks.sh                      # public repo checks
@@ -141,13 +156,14 @@ Differences between hosts are options, not copies:
 
 | Option | Sets |
 |---|---|
-| `my.niri.*` | screen outputs, touchpad, extra key bindings and startup commands |
+| `my.niri.*` | screen outputs, touchpad, extra key bindings, startup commands and extra top-level blocks |
 | `my.waybar.*` | which modules are shown, network interfaces, temperature sensor |
 | `my.idle.screensaver` | the screensaver before the lock (on by default) |
 | `my.idle.suspendOnBattery` | suspend when idle on battery |
 | `my.audio.startMuted` | start the session muted |
 | `my.wallpaper.resolution` | which wallpaper folder to use |
 | `my.java.jdtlsXmx` | memory for the Java language server |
+| `my.c.clangd` | clangd in Neovim (on by default) |
 
 ## Add a host
 
