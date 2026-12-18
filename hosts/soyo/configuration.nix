@@ -61,6 +61,7 @@
 
   environment.systemPackages = with pkgs; [
     distrobox
+    dwarf-fortress
     obsidian
   ];
 
