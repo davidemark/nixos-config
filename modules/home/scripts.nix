@@ -33,6 +33,15 @@
     };
   };
 
+  # Mod+Shift+Return: four foot terminals in a 2x2 grid on the current niri workspace (two 50% columns, two
+  # terminals each). It waits for each window to open instead of sleeping a fixed time.
+  home.file.".local/bin/term-grid" = {
+    executable = true;
+    source = pkgs.replaceVars ../../scripts/home/term-grid.sh {
+      jq = "${pkgs.jq}/bin/jq";
+    };
+  };
+
   # send-to <host> <file-or-folder> [dest]: rsync to another PC, LAN first, then Tailscale.
   home.file.".local/bin/send-to" = {
     executable = true;
