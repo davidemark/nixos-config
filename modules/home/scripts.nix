@@ -33,8 +33,8 @@
     };
   };
 
-  # Mod+Shift+Return: four foot terminals in a 2x2 grid on the current niri workspace (two 50% columns, two
-  # terminals each). It waits for each window to open instead of sleeping a fixed time.
+  # term-grid 2x2 (Mod+Shift+Return) and term-grid 1+2 (Mod+Ctrl+Return): foot terminals in two 50% columns on the
+  # current niri workspace, four (two per column) or three (one and two). It waits for each window to open instead of sleeping a fixed time.
   home.file.".local/bin/term-grid" = {
     executable = true;
     source = pkgs.replaceVars ../../scripts/home/term-grid.sh {

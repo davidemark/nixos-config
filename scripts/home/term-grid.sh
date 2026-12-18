@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
-# Opens four foot terminals in a 2x2 grid on the current niri workspace: two columns of 50% width side by
-# side, two terminals stacked in each. The new columns go to the right of the focused one. Focus ends on the
-# top left terminal. Bound to Mod+Shift+Return (modules/home/niri.nix).
+# term-grid <layout>: opens foot terminals in two 50% columns on the current niri workspace.
+#   2x2  four terminals, two stacked in each column   (Mod+Shift+Return)
+#   1+2  three terminals, one in the left column and two stacked in the right one   (Mod+Ctrl+Return)
+# The new columns go to the right of the focused one. Focus ends on the top left terminal.
 set -u
 JQ='@jq@'
 NIRI=(niri msg)
+
+case "${1:-2x2}" in
+  2x2) cols=(2 2) ;;
+  1+2) cols=(1 2) ;;
+  *) echo "usage: term-grid 2x2|1+2" >&2; exit 2 ;;
+esac
 
 count() { "${NIRI[@]}" --json windows | "$JQ" 'length'; }
 
@@ -22,13 +29,17 @@ open_term() {
   return 1
 }
 
-open_term || exit 1                        # column 1, top
-open_term || exit 1                        # column 2 ...
-"${NIRI[@]}" action consume-or-expel-window-left   # ... pulled under the first one
-open_term || exit 1                        # new column 2, top
-open_term || exit 1                        # column 3 ...
-"${NIRI[@]}" action consume-or-expel-window-left   # ... pulled under the third one
-"${NIRI[@]}" action set-column-width 50%   # right column (focused)
-"${NIRI[@]}" action focus-column-left
-"${NIRI[@]}" action set-column-width 50%   # left column
+for n in "${cols[@]}"; do
+  open_term || exit 1                                    # a new column
+  for _ in $(seq 2 "$n"); do
+    open_term || exit 1                                  # one more window, opened as a column on the right ...
+    "${NIRI[@]}" action consume-or-expel-window-left     # ... pulled under the previous one
+  done
+done
+
+# the focus is on the last column: set every column to 50%, walking left
+for i in $(seq 1 "${#cols[@]}"); do
+  "${NIRI[@]}" action set-column-width 50%
+  [ "$i" -lt "${#cols[@]}" ] && "${NIRI[@]}" action focus-column-left
+done
 "${NIRI[@]}" action focus-window-top

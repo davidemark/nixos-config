@@ -107,7 +107,8 @@ in
 
     binds {
         Mod+Return { spawn "foot"; }
-        Mod+Shift+Return { spawn "sh" "-c" "~/.local/bin/term-grid"; }
+        Mod+Shift+Return { spawn "sh" "-c" "~/.local/bin/term-grid 2x2"; }
+        Mod+Ctrl+Return { spawn "sh" "-c" "~/.local/bin/term-grid 1+2"; }
         Mod+Space { spawn "fuzzel"; }
         Mod+B { spawn "brave-origin"; }
         Mod+D { spawn "brave-origin" "--app=https://discord.com/app"; }
