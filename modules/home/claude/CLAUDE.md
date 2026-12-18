@@ -72,6 +72,10 @@ This file is deployed to `~/.claude/CLAUDE.md` on every machine. Source of truth
   works the same in English (e.g. "update me", "status" mean the same as "aggiornami": run `sessions-status`; "yes to all" is a
   literal answer like any other), and I keep answering in English, also in the summaries of what other sessions did. The vault notes
   keep their current language unless he asks to change it. Script, alias and commit names are English in any case.
+- Simple English (rule from DavideMark, 2026-12-18): he is not a native speaker. Every English text I write (commit messages, READMEs,
+  docs, code comments, vault notes in English, public and private repos alike, second-brain included) uses plain, correct English:
+  short sentences, common words, no rare vocabulary or idioms. Technical terms stay exactly as they are. The Italian notes stay
+  Italian. Cover letters and CVs follow the same style but stay professional, because a company reads them.
 - Folder names are lowercase (e.g. `~/download`, `~/repositories`). XDG user dirs are managed by `modules/home/xdg-dirs.nix`.
   On a machine without it: rename the folder with `mv` (contents move with it; merge only if both exist), then set
   `~/.config/user-dirs.dirs` and `~/.config/user-dirs.conf` (`enabled=False`) so `xdg-user-dirs-update` does not revert it.
