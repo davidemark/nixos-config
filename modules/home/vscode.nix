@@ -3,6 +3,20 @@
 { pkgs, ... }:
 
 {
+  # `code .` in a terminal printed four warnings ("'ozone-platform-hint' is not in the list of known options, but
+  # still passed to Electron/Chromium", same for enable-features, enable-wayland-ime and wayland-text-input-version).
+  # Cause: with NIXOS_OZONE_WL=1 the nixpkgs wrapper adds those Wayland flags to every call, and the `code` command-line
+  # script checks them against its own list of options before it hands them to Electron. They are needed (Wayland and
+  # the input method), so they stay; only this one warning is filtered out of the terminal output. Real errors, the
+  # standard output, stdin and the exit code (git uses `code --wait`) are untouched. Only the shell function: the
+  # desktop launcher and the package are the same as before.
+  programs.bash.initExtra = ''
+    code() (
+      set -o pipefail
+      { command code "$@" 2>&1 1>&3 3>&- | { grep -v -F "is not in the list of known options, but still passed to Electron/Chromium" >&2 || true; }; } 3>&1
+    )
+  '';
+
   # The extensions folder stays writable: home-manager only adds one symlink per extension
   # below, so extensions installed from the editor keep working.
   programs.vscode = {
