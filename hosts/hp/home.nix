@@ -33,5 +33,7 @@
     microphone = true;
     bluetooth = true;
     battery = true;
+    # detached (no keyboard) there is no Super key: terminal, grid, launcher and keyboard as buttons in the bar
+    touchButtons = true;
   };
 }

@@ -28,6 +28,17 @@
       padding: 0 8px;
     }
 
+    /* touch buttons (my.waybar.touchButtons): big enough for a finger */
+    #custom-term, #custom-grid, #custom-launcher, #custom-osk {
+      font-size: 20px;
+      padding: 0 16px;
+      color: #8caaee;
+    }
+
+    #custom-term:hover, #custom-grid:hover, #custom-launcher:hover, #custom-osk:hover {
+      background: rgba(140, 170, 238, 0.2);
+    }
+
     #workspaces button {
       padding: 0;
       color: #626880;

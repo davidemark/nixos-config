@@ -49,7 +49,7 @@ let
     position = "top";
     height = 32;
     spacing = 4;
-    modules-left = [ "niri/workspaces" ];
+    modules-left = [ "niri/workspaces" ] ++ lib.optionals cfg.touchButtons [ "custom/term" "custom/grid" "custom/launcher" "custom/osk" ];
     modules-center = [ "clock" ];
     modules-right = withSeps;
 
@@ -59,6 +59,12 @@ let
     };
 
     "niri/workspaces".format = "{index}";
+
+    # Touch buttons (my.waybar.touchButtons): for a tablet with no keyboard, where the Mod+key bindings cannot be pressed.
+    "custom/term" = { format = ""; tooltip = false; on-click = "foot"; };
+    "custom/grid" = { format = "󰕰"; tooltip = false; on-click = "~/.local/bin/term-grid 2x2"; };
+    "custom/launcher" = { format = "󰀻"; tooltip = false; on-click = "fuzzel"; };
+    "custom/osk" = { format = "󰌌"; tooltip = false; on-click = "~/.local/bin/osk toggle"; };
 
     clock = {
       format = "{:%H:%M}";
@@ -179,6 +185,7 @@ in
     microphone = lib.mkEnableOption "microphone module (hosts with a microphone: t480, hp)";
     bluetooth = lib.mkEnableOption "bluetooth module";
     battery = lib.mkEnableOption "battery module";
+    touchButtons = lib.mkEnableOption "touch buttons on the left of the bar: terminal, 2x2 terminal grid, launcher, on-screen keyboard (the hp tablet)";
     temperatureHwmon = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
