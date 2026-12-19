@@ -80,7 +80,6 @@
     swayidle
     swaylock
     tailscale
-    thunar
     tmux
     tree
     unzip
@@ -89,5 +88,11 @@
     wl-clipboard
     xwayland-satellite
   ];
-  
+
+  # Thunar with the archive menu ("Extract here", "Create archive") for zip and 7z: file-roller reads 7z through
+  # libarchive, so no p7zip is needed. Once, for every host.
+  programs.thunar = {
+    enable = true;
+    plugins = with pkgs; [ thunar-archive-plugin file-roller ];
+  };
 }
