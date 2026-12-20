@@ -64,6 +64,9 @@ This file is deployed to `~/.claude/CLAUDE.md` on every machine. Source of truth
   When DavideMark asks what is left to do, read those notes instead of answering from memory, and update them first if
   something changed. When he asks to note something for later, add it right away; when a point is done, remove it and record
   what was done in the detail note.
+- Storage rule for the homelab (rule from DavideMark, 2026-12-20): on the SSD of the Zimablade only services live (programs, databases,
+  configuration, cache); files, films, books and documents of the user live only on the HDDs. When adding a service, the path of the
+  user data goes on the HDDs, never on the SSD. Detail in the vault: `00-Overview/06-Infrastructure.md`.
 - Limits: never create accounts or registrations; never do anything that could harm him. Submitting applications,
   sending messages and entering credentials stay his own actions. If a browser site permission is refused, stop and tell him.
 - Wallpapers (rule from DavideMark, 2026-11-16, every session): never read or list the content of the wallpaper folders. Only folder
