@@ -186,6 +186,4 @@ A line that is safe on purpose can carry `secrets-ok` in a comment.
 
 ## License
 
-All rights reserved, see [LICENSE](LICENSE). The code is public to be read. No permission is
-granted to use, copy, modify or redistribute it. Versions before 2026-12-20 were MIT and keep that
-license.
+Released under the MIT License. See the LICENSE file.
