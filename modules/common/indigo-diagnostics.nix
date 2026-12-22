@@ -3,7 +3,9 @@ let
   cfg = config.my.indigoDiagnostics;
   # Key of the tools container, the relay for the bot's /diagnostics (bot -> tools -> PC). Its own key, used for nothing else.
   toolsDiagKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINpmw7cHPWbkDjB8DXUer8XwCGLG7gIDddW0PqqaTDUP davidemark@tools-diag";
-  script = pkgs.writeShellScript "indigo-diag" (builtins.readFile ./indigo-diag.sh);
+  script = pkgs.writeShellScript "indigo-diag" (builtins.readFile ./indigo-diagnostics.sh);
+  # Same script under the full name, for the new user (rename in phases, see the vault note 08-Homelab/01-Indigo).
+  scriptFull = pkgs.writeShellScript "indigo-diagnostics" (builtins.readFile ./indigo-diagnostics.sh);
 in
 {
   options.my.indigoDiagnostics.toolsFrom = lib.mkOption {
@@ -18,14 +20,14 @@ in
     description = "Authorize the bot's own key from the LAN. Off where the tools relay is proven live (soyo).";
   };
 
-  config = {
+  config = lib.mkMerge [ {
     # smartctl is run by the daily service below as root; the script finds it on the system PATH
     environment.systemPackages = [ pkgs.smartmontools ];
 
     # Disk health without root at /diagnostics time (option C of DavideMark): once a day, as root, the diagnostics script
     # runs itself (it calls smartctl when it is root) and the disk_* lines it prints are saved in a world-readable file.
     # The unprivileged diagnostics script only reads that file (never smartctl). Contract of the lines: see
-    # indigo-diag.sh ("disk_checked_s") and the vault note 08-Homelab/01-Indigo.
+    # indigo-diagnostics.sh ("disk_checked_s") and the vault note 08-Homelab/01-Indigo.
     systemd.services.indigo-diagnostics-disk = {
       description = "Disk health summary for the Indigo diagnostics (smartctl as root, read without privileges)";
       serviceConfig = {
@@ -61,7 +63,7 @@ in
     };
 
     # Read-only host diagnostics for the Indigo bot (/diagnostics). Forced command, no shell access.
-    # indigo-diag.sh is a copy of host/indigo-diag in the indigo repo: keep the two equal.
+    # indigo-diagnostics.sh is a copy of host/indigo-diag in the indigo repo: keep the two equal.
     users.groups.indigo-diag = { };
     users.users.indigo-diag = {
       isSystemUser = true;
@@ -75,5 +77,22 @@ in
       ++ lib.optional (cfg.toolsFrom != null)
         ''from="${cfg.toolsFrom}",command="${script}",restrict ${toolsDiagKey}'';
     };
-  };
+  }
+
+    # Phase (a) of the rename to full names: the new user next to the old one, same restrictions (forced read-only
+    # command, restrict, from=). Only the tools relay key (the bot goes through tools); the old user keeps both keys until
+    # the bot and tools have moved to the new name and DavideMark agrees to remove it.
+    (lib.mkIf (cfg.toolsFrom != null) {
+      users.groups.indigo-diagnostics = { };
+      users.users.indigo-diagnostics = {
+        isSystemUser = true;
+        group = "indigo-diagnostics";
+        shell = pkgs.bash;          # sshd runs the forced command through the user's shell: nologin would refuse it
+        hashedPassword = "*";       # no password login, but not "locked" for sshd
+        openssh.authorizedKeys.keys = [
+          ''from="${cfg.toolsFrom}",command="${scriptFull}",restrict ${toolsDiagKey}''
+        ];
+      };
+    })
+  ];
 }
