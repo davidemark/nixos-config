@@ -176,6 +176,11 @@ This file is deployed to `~/.claude/CLAUDE.md` on every machine. Source of truth
 - How it works, limits and where the code is: second-brain note `08-Homelab/01-Indigo.md`, section "Invio PDF" (it covers images too).
 
 ## Code conventions
+- Descriptive names, never shortened (rule from DavideMark, 2026-12-22): every name I choose (users, commands, scripts, modules,
+  options, services, files, folders, branches, variables) is a full, meaningful word or words, so nobody has to remember what it
+  stands for. `indigo-diagnostics`, not `indigo-diag`; `diagnostics-dispatch`, not `diag-dispatch`. No truncated or invented
+  abbreviations. Only abbreviations everyone knows stay (ssh, usb, cpu, dns, ip, pdf, id). Existing short names are renamed when
+  DavideMark asks or when I touch that part, in phases that never break the running service.
 - Base package / Maven groupId / namespace: `com.davidemark` (also for C#, Go, others: `davidemark`). Never `com.davide`.
 - New git repos: default branch `master`, never `main`. Existing repos keep their branch unless he asks to rename.
 - React: modern only. Native `fetch` and Promises/async-await (no axios), functional components and hooks only
