@@ -71,17 +71,36 @@ done
 # altrimenti "disk_readable=0" e il bot scrive n/d. Nessuna stima: una chiave che non si legge si omette.
 is_root() { [ "$(id -u)" = 0 ]; }
 is_physical() { command -v systemd-detect-virt >/dev/null && ! systemd-detect-virt -q 2>/dev/null; }
+# Il disco che contiene "/" (anche dietro LVM o LUKS); se non si trova, il primo NVMe o SATA non USB. Anche l'eMMC (hp), non SD.
+SYS=${INDIGO_DIAG_SYS:-/sys}
 disk=""
 if is_physical; then
-  for b in /sys/block/nvme*n1 /sys/block/sd*; do
-    [ -e "$b" ] || continue
-    case "$(readlink -f "$b")" in *usb*) continue ;; esac
-    disk=$(basename "$b"); break
-  done
+  src=$(findmnt -no SOURCE / 2>/dev/null)
+  [ -n "$src" ] && disk=$(lsblk -nsro NAME,TYPE "$src" 2>/dev/null | awk '$2 == "disk" { print $1; exit }')
+  if [ -z "$disk" ] || [ ! -e "$SYS/block/$disk" ]; then
+    disk=""
+    for b in "$SYS"/block/nvme*n1 "$SYS"/block/sd* "$SYS"/block/mmcblk[0-9]; do
+      [ -e "$b" ] || continue
+      case "$(readlink -f "$b")" in *usb*) continue ;; esac
+      disk=$(basename "$b"); break
+    done
+  fi
+  case "$(readlink -f "$SYS/block/$disk" 2>/dev/null)" in *usb*) disk="" ;; esac
 fi
 if [ -n "$disk" ]; then
   smart=""
-  if is_root && command -v smartctl >/dev/null; then
+  emmc=""
+  [ "$(cat "$SYS/block/$disk/device/type" 2>/dev/null)" = MMC ] && emmc=1
+  if [ -n "$emmc" ]; then
+    # eMMC: niente SMART, ma lo standard JEDEC da sysfs, leggibile senza root. life_time = fascia di usura usata
+    # (0x01 = 0-10%, ... 0x0a = 90-100%, 0x0b = oltre): si da' il limite alto della fascia. pre_eol_info: 1 normale, 2 avviso, 3 urgente.
+    lt=$(cat "$SYS/block/$disk/device/life_time" 2>/dev/null | tr ' ' '\n' | awk '{ v = strtonum($1); if (v > m) m = v } END { print m + 0 }')
+    eol=$(awk '{ print strtonum($1) }' "$SYS/block/$disk/device/pre_eol_info" 2>/dev/null)
+    smart=$({
+      [ "$lt" -ge 1 ] 2>/dev/null && echo "disk_wear_percent=$(( lt > 10 ? 100 : lt * 10 ))"
+      case "$eol" in 1) echo "disk_health_ok=1" ;; 2) echo "disk_health_ok=0" ;; 3) echo "disk_health_ok=0"; echo "disk_critical_warning=1" ;; esac
+    })
+  elif is_root && command -v smartctl >/dev/null; then
     smart=$(timeout 15 smartctl -H -A "/dev/$disk" 2>/dev/null | awk '
       function n(x) { gsub(/,/, "", x); return x + 0 }
       /overall-health self-assessment test result:/ { h = ($NF == "PASSED") ? 1 : 0; hh = 1 }
@@ -111,11 +130,20 @@ if [ -n "$disk" ]; then
         if (hph) printf "disk_power_hours=%d\n", ph
         if (hwr) printf "disk_written_gb=%.1f\n", wr
       }')
+  elif [ -r "${INDIGO_DIAG_DISKFILE:-/var/lib/indigo-diagnostics/disk}" ]; then
+    # Senza root: il riassunto che il timer di root scrive ogni giorno (indigo-diagnostics.nix). Solo righe chiave=numero
+    # note, mai smartctl. checked_epoch dice quando; disk_checked_s e' l'eta' in secondi (il bot puo' scartare un dato vecchio).
+    f=${INDIGO_DIAG_DISKFILE:-/var/lib/indigo-diagnostics/disk}
+    smart=$(grep -E '^disk_(health_ok|wear_percent|spare_percent|spare_threshold|critical_warning|media_errors|temp_c|power_hours|written_gb)=[0-9.]+( disk_spare_threshold=[0-9.]+)?$' "$f")
+    ce=$(sed -n 's/^checked_epoch=\([0-9]*\)$/\1/p' "$f" | head -n1)
+    now=$(date +%s)
+    [ -n "$smart" ] && [ -n "$ce" ] && [ "$ce" -le "$now" ] && smart="$smart
+disk_checked_s=$((now - ce))"
   fi
-  [ "$(cat "/sys/block/$disk/queue/rotational" 2>/dev/null)" = 1 ] && echo "disk_hdd=1"
+  [ "$(cat "$SYS/block/$disk/queue/rotational" 2>/dev/null)" = 1 ] && echo "disk_hdd=1"
   if [ -n "$smart" ]; then printf '%s\n' "$smart"; else echo "disk_readable=0"; fi
   # errori di I/O contati dal kernel (dischi SCSI/SATA; valore esadecimale): solo un contatore, senza privilegi
-  io=$(cat "/sys/block/$disk/device/ioerr_cnt" 2>/dev/null)
+  io=$(cat "$SYS/block/$disk/device/ioerr_cnt" 2>/dev/null)
   [ -n "$io" ] && echo "disk_io_errors=$((io))" 2>/dev/null
 fi
 

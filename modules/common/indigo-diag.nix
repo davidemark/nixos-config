@@ -19,6 +19,47 @@ in
   };
 
   config = {
+    # smartctl is run by the daily service below as root; the script finds it on the system PATH
+    environment.systemPackages = [ pkgs.smartmontools ];
+
+    # Disk health without root at /diagnostics time (option C of DavideMark): once a day, as root, the diagnostics script
+    # runs itself (it calls smartctl when it is root) and the disk_* lines it prints are saved in a world-readable file.
+    # The unprivileged diagnostics script only reads that file (never smartctl). Contract of the lines: see
+    # indigo-diag.sh ("disk_checked_s") and the vault note 08-Homelab/01-Indigo.
+    systemd.services.indigo-diagnostics-disk = {
+      description = "Disk health summary for the Indigo diagnostics (smartctl as root, read without privileges)";
+      serviceConfig = {
+        Type = "oneshot";
+        StateDirectory = "indigo-diagnostics";
+        StateDirectoryMode = "0755";
+        TimeoutSec = 180;
+        Nice = 19;
+        IOSchedulingClass = "idle";
+      };
+      path = [ pkgs.coreutils pkgs.gnugrep ];
+      script = ''
+        out=/var/lib/indigo-diagnostics
+        tmp=$(mktemp "$out/disk.XXXXXX")
+        ${script} | grep -E '^disk_(health_ok|wear_percent|spare_percent|spare_threshold|critical_warning|media_errors|temp_c|power_hours|written_gb)=[0-9.]+( disk_spare_threshold=[0-9.]+)?$' > "$tmp" || true
+        if [ -s "$tmp" ]; then
+          echo "checked_epoch=$(date +%s)" >> "$tmp"
+          chmod 644 "$tmp"
+          mv "$tmp" "$out/disk"
+        else
+          rm -f "$tmp"
+        fi
+      '';
+    };
+    systemd.timers.indigo-diagnostics-disk = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnBootSec = "5min";
+        OnCalendar = "daily";
+        Persistent = true;
+        RandomizedDelaySec = "30min";
+      };
+    };
+
     # Read-only host diagnostics for the Indigo bot (/diagnostics). Forced command, no shell access.
     # indigo-diag.sh is a copy of host/indigo-diag in the indigo repo: keep the two equal.
     users.groups.indigo-diag = { };
