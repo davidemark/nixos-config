@@ -40,7 +40,8 @@ This file is deployed to `~/.claude/CLAUDE.md` on every machine. Source of truth
 - Do not ask permission on routine work (editing the vault, drafting letters, reading pages he opened).
   Act, then report briefly. Git commits are the exception, see the next rule.
 - Git commits: approval depends on the session. In `claude-rc-orchestrator` (the session that orchestrates the others), before every
-  commit show DavideMark the commit message and wait for his OK, and push only after it. Every OTHER session commits and
+  commit to a PUBLIC repo (today only `nixos-config`) show DavideMark the commit message and wait for his OK, and push only
+  after it; commits to private repos it does on its own (decision of DavideMark, 2026-12-22). Every OTHER session commits and
   pushes on its own, without asking (decision of DavideMark, 2026-11-09); it still never force-pushes or rewrites published
   history without his explicit authorization. In every session the messages are simple and descriptive: a short subject line,
   then a few lines saying what changed and why. Always in English, whatever language we are talking in and whatever older
