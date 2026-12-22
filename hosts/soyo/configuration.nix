@@ -14,7 +14,7 @@
     ../../modules/common/audio.nix
     ../../modules/common/fonts.nix
     ../../modules/common/portal.nix
-    ../../modules/common/indigo-diag.nix
+    ../../modules/common/indigo-diagnostics.nix
     ../../modules/common/bluetooth.nix
     ../../modules/common/steam.nix
     ../../modules/common/gaming.nix
@@ -67,7 +67,7 @@
 
   # The Indigo bot's /diagnostics reaches this PC through the tools container: from the LAN or, when the PC is on a
   # hotspot, through Tailscale (the whole range, never a single address).
-  my.indigoDiag.toolsFrom = "192.168.1.14,100.64.0.0/10"; # secrets-ok: the CGNAT range, not an address
+  my.indigoDiagnostics.toolsFrom = "192.168.1.14,100.64.0.0/10"; # secrets-ok: the CGNAT range, not an address
   # /diagnostics through the tools relay was proven live on the soyo (2026-12-22): the bot's own LAN key goes away here.
-  my.indigoDiag.botLanKey = false;
+  my.indigoDiagnostics.botLanKey = false;
 }

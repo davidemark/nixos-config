@@ -11,7 +11,7 @@
     ../../modules/common/audio.nix
     ../../modules/common/fonts.nix
     ../../modules/common/portal.nix
-    ../../modules/common/indigo-diag.nix
+    ../../modules/common/indigo-diagnostics.nix
     ../../modules/common/bluetooth.nix
     ../../modules/common/steam.nix
     ../../modules/common/gaming.nix

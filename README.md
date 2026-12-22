@@ -139,7 +139,7 @@ modules/
     ssh-keys.nix               # the public keys every PC accepts
     telegram.nix tor-browser.nix steam.nix gaming.nix    # optional
     bluetooth.nix nvidia.nix ollama.nix                  # optional
-    remote-shutdown-key.nix indigo-diag.nix              # remote control from my home bot
+    remote-shutdown-key.nix indigo-diagnostics.nix # remote control from my home bot
   home/                        # home-manager modules
     base.nix                   # what every host has: bash, ssh, git, foot, mako, lock, scripts, ...
     niri.nix waybar.nix waybar-style.nix                 # desktop
