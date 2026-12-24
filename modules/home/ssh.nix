@@ -32,6 +32,10 @@
       tools = { HostName = "192.168.1.14"; User = "root"; HostKeyAlias = "tools"; };
       "tools-ts" = { HostName = "tools"; User = "root"; HostKeyAlias = "tools"; };
 
+      # JobFinch container on the Zimablade (user jobfinch runs the app with rootless podman).
+      jobfinch = { HostName = "192.168.1.15"; User = "jobfinch"; };
+      "jobfinch-ts" = { HostName = "192.168.1.15"; User = "jobfinch"; ProxyJump = "homelab-ts"; };
+
       zimablade = { HostName = "192.168.1.10"; User = "root"; };
       "zimablade-ts" = { HostName = "192.168.1.10"; User = "root"; ProxyJump = "homelab-ts"; };
 
