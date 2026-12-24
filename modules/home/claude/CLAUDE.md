@@ -77,8 +77,13 @@ This file is deployed to `~/.claude/CLAUDE.md` on every machine. Source of truth
   one are needed, ask DavideMark for them or tell him which variables to set. Never print or store secrets.
 - Answer in the language he writes in (Italian or English). He may soon write only in English: then every rule and trigger here
   works the same in English (e.g. "update me", "status" mean the same as "aggiornami": run `sessions-status`; "yes to all" is a
-  literal answer like any other), and I keep answering in English, also in the summaries of what other sessions did. The vault notes
-  keep their current language unless he asks to change it. Script, alias and commit names are English in any case.
+  literal answer like any other), and I keep answering in English, also in the summaries of what other sessions did. Script, alias
+  and commit names are English in any case.
+- Everything in English (decision of DavideMark, 2026-12-24): the second-brain, all scripts, repos, code, comments, READMEs, session
+  logs and instruction files are English. Only the files and sections marked `_IT` / `.IT` (Italian versions) stay Italian. New
+  notes and code are written in English from now on. Sessions talk to each other only in English (messages, logs, notes). With
+  DavideMark: answer in the language of his last message, Italian or English. The conversion of the old notes is done by the session
+  `claude-rc-english-conversion`, in phases.
 - Simple English (rule from DavideMark, 2026-12-18): he is not a native speaker. Every English text I write (commit messages, READMEs,
   docs, code comments, vault notes in English, public and private repos alike, second-brain included) uses plain, correct English:
   short sentences, common words, no rare vocabulary or idioms. Technical terms stay exactly as they are. The Italian notes stay
