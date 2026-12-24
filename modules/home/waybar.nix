@@ -11,9 +11,9 @@ let
 
   # Enabled modules, in layout order.
   right = lib.concatLists [
-    (lib.optional cfg.backlight "backlight")
+    (lib.optional cfg.backlight "group/brightness")
     [ "group/audio" ]
-    (lib.optional cfg.microphone "pulseaudio#mic")
+    (lib.optional cfg.microphone "group/microphone")
     (lib.optional cfg.bluetooth "bluetooth")
     (
       if cfg.wifiInterface == null && cfg.ethernetInterface == null then [ "network" ]
@@ -43,6 +43,13 @@ let
     tooltip-format-ethernet = "{ifname}: {ipaddr}";
     tooltip-format-disconnected = "{ifname}: disconnected";
   };
+
+  # A module with its slider. On a normal PC the slider slides out on hover (drawer). A tablet has no hover, so with
+  # touchButtons the slider is always visible.
+  withSlider = modules: {
+    orientation = "inherit";
+    inherit modules;
+  } // lib.optionalAttrs (!cfg.touchButtons) { drawer.transition-duration = 250; };
 
   settings = {
     layer = "top";
@@ -93,13 +100,20 @@ let
 
     # Output volume: the text always visible, the slider revealed on hover (drawer). "orientation": "inherit" keeps
     # the group horizontal inside the horizontal bar (the default is orthogonal to the parent).
-    "group/audio" = {
-      orientation = "inherit";
-      drawer.transition-duration = 250;
-      modules = [ "pulseaudio" "pulseaudio/slider" ];
-    };
+    "group/audio" = withSlider [ "pulseaudio" "pulseaudio/slider" ];
+    "group/brightness" = withSlider [ "backlight" "backlight/slider" ];
+    "group/microphone" = withSlider [ "pulseaudio#mic" "pulseaudio/slider#mic" ];
 
     "pulseaudio/slider" = {
+      min = 0;
+      max = 100;
+      orientation = "horizontal";
+    };
+
+    # Microphone slider: same slider module, aimed at the default input. If it ever moves the speaker volume instead
+    # (a bug of waybar 0.15), remove this block and the slider in "group/microphone": the wheel still works.
+    "pulseaudio/slider#mic" = {
+      target = "source";
       min = 0;
       max = 100;
       orientation = "horizontal";
@@ -119,8 +133,7 @@ let
       format-source = "󰍬 {volume}%";
       format-source-muted = "󰍭 muted";
       on-click = "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
-      # No slider for the microphone: in waybar 0.15 the slider with target "source" reads the source but writes
-      # the volume of the output. The wheel on the module sets the input volume instead.
+      # The wheel on the module sets the input volume too.
       on-scroll-up = "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%+ -l 1.0";
       on-scroll-down = "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-";
     };
@@ -129,7 +142,13 @@ let
       format = "{icon} {percent}%";
       format-icons = [ "󰃞" "󰃟" "󰃠" ];
       scroll-step = 5;
-    };
+    } // lib.optionalAttrs (cfg.backlightDevice != null) { device = cfg.backlightDevice; };
+
+    "backlight/slider" = {
+      min = 0;
+      max = 100;
+      orientation = "horizontal";
+    } // lib.optionalAttrs (cfg.backlightDevice != null) { device = cfg.backlightDevice; };
 
     bluetooth = {
       format = "󰂯";
@@ -182,6 +201,12 @@ in
 {
   options.my.waybar = {
     backlight = lib.mkEnableOption "brightness module (laptop panel)";
+    backlightDevice = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "intel_backlight";
+      description = "Backlight device for the brightness module and slider (name in /sys/class/backlight). Null: waybar chooses.";
+    };
     microphone = lib.mkEnableOption "microphone module (hosts with a microphone: t480, hp)";
     bluetooth = lib.mkEnableOption "bluetooth module";
     battery = lib.mkEnableOption "battery module";

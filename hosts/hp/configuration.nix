@@ -42,4 +42,8 @@
   environment.systemPackages = with pkgs; [
     brightnessctl
   ];
+
+  # The brightnessctl udev rule: the video group (davidemark is in it) may write the backlight, so the brightness
+  # keys do not depend on the logind session being ready right after the boot.
+  services.udev.packages = [ pkgs.brightnessctl ];
 }

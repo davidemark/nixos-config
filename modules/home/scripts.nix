@@ -33,6 +33,15 @@
     };
   };
 
+  # brightness up|down|get|set N: the brightness keys of niri. It picks the real panel backlight (raw before platform
+  # before firmware) and logs a failure to the journal.
+  home.file.".local/bin/brightness" = {
+    executable = true;
+    source = pkgs.replaceVars ../../scripts/home/brightness.sh {
+      brightnessctl = "${pkgs.brightnessctl}/bin/brightnessctl";
+    };
+  };
+
   # term-grid 2x2 (Mod+Shift+Return) and term-grid 1+2 (Mod+Ctrl+Return): foot terminals in two 50% columns on the
   # current niri workspace, four (two per column) or three (one and two). It waits for each window to open instead of sleeping a fixed time.
   home.file.".local/bin/term-grid" = {

@@ -185,8 +185,8 @@ in
         Shift+XF86AudioMute allow-when-locked=true { spawn "sh" "-c" "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
         Shift+XF86AudioRaiseVolume allow-when-locked=true { spawn "sh" "-c" "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%+ -l 1.0"; }
         Shift+XF86AudioLowerVolume allow-when-locked=true { spawn "sh" "-c" "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-"; }${audioFallback}
-        XF86MonBrightnessUp { spawn "brightnessctl" "set" "+5%"; }
-        XF86MonBrightnessDown { spawn "brightnessctl" "set" "5%-"; }
+        XF86MonBrightnessUp { spawn "sh" "-c" "~/.local/bin/brightness up"; }
+        XF86MonBrightnessDown { spawn "sh" "-c" "~/.local/bin/brightness down"; }
         XF86AudioPlay { spawn "playerctl" "play-pause"; }
         XF86AudioNext { spawn "playerctl" "next"; }
         XF86AudioPrev { spawn "playerctl" "previous"; }
