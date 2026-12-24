@@ -3,6 +3,8 @@ let
   cfg = config.my.indigoDiagnostics;
   # Key of the tools container, the relay for the bot's /diagnostics (bot -> tools -> PC). Its own key, used for nothing else.
   toolsDiagKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINpmw7cHPWbkDjB8DXUer8XwCGLG7gIDddW0PqqaTDUP davidemark@tools-diag";
+  # Own key of the new relay user on tools (phase 1 of the rename, 2026-12-22). Public key, not a secret.
+  toolsDiagnosticsKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHBKWlJSHtANvxs05vnXSXwr2FWrxjcLNULRNqrhmMUC davidemark@tools-diagnostics";
   script = pkgs.writeShellScript "indigo-diag" (builtins.readFile ./indigo-diagnostics.sh);
   # Same script under the full name, for the new user (rename in phases, see the vault note 08-Homelab/01-Indigo).
   scriptFull = pkgs.writeShellScript "indigo-diagnostics" (builtins.readFile ./indigo-diagnostics.sh);
@@ -81,7 +83,7 @@ in
   }
 
     # Phase (a) of the rename to full names: the new user next to the old one, same restrictions (forced read-only
-    # command, restrict, from=). Only the tools relay key (the bot goes through tools); the old user keeps both keys until
+    # command, restrict, from=). Only the key of the new tools relay user (the bot goes through tools); the old user keeps its keys until
     # the bot and tools have moved to the new name and DavideMark agrees to remove it.
     (lib.mkIf (cfg.toolsFrom != null) {
       users.groups.indigo-diagnostics = { };
@@ -91,7 +93,7 @@ in
         shell = pkgs.bash;          # sshd runs the forced command through the user's shell: nologin would refuse it
         hashedPassword = "*";       # no password login, but not "locked" for sshd
         openssh.authorizedKeys.keys = [
-          ''from="${cfg.toolsFrom}",command="${scriptFull}",restrict ${toolsDiagKey}''
+          ''from="${cfg.toolsFrom}",command="${scriptFull}",restrict ${toolsDiagnosticsKey}''
         ];
       };
     })
