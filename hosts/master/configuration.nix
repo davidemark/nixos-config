@@ -78,5 +78,4 @@
 
   # The Indigo bot's /diagnostics reaches this PC through the tools container: from the LAN or, when the PC is on a
   # hotspot, through Tailscale (the whole range, never a single address).
-  my.indigoDiagnostics.toolsFrom = "192.168.1.14,100.64.0.0/10"; # secrets-ok: the CGNAT range, not an address
 }

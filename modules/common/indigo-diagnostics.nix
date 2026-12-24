@@ -10,7 +10,8 @@ in
 {
   options.my.indigoDiagnostics.toolsFrom = lib.mkOption {
     type = lib.types.nullOr lib.types.str;
-    default = null;
+    # Same method on every host (decision of DavideMark, 2026-12-24): the LAN address of the tools container and the Tailscale range.
+    default = "192.168.1.14,100.64.0.0/10"; # secrets-ok: the CGNAT range, not an address
     description = "Value of from= for the tools container key (comma separated sshd patterns, CIDR allowed). null: the key is not authorized on this host.";
   };
 
