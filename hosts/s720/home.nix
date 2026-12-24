@@ -20,7 +20,7 @@
       "}"
     ];
     audioFallbackKeys = [
-      "// Fallback senza tasti multimediali: Mod+F1..F6 (volume F1-F3, microfono F4-F6)"
+      "// Fallback without media keys: Mod+F1..F6 (volume F1-F3, microphone F4-F6)"
       "Mod+F1 allow-when-locked=true { spawn \"sh\" \"-c\" \"wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle\"; }"
       "Mod+F2 allow-when-locked=true { spawn \"sh\" \"-c\" \"wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-\"; }"
       "Mod+F3 allow-when-locked=true { spawn \"sh\" \"-c\" \"wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+ -l 1.0\"; }"

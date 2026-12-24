@@ -1,16 +1,16 @@
 #!/bin/bash
-# Invia un PDF o un'immagine (PNG, JPEG) a DavideMark tramite il bot Indigo.
+# Sends a PDF or an image (PNG, JPEG) to DavideMark through the Indigo bot.
 #
-# Uso: indigo-send [-s sessione] file.pdf|file.png|file.jpg
+# Usage: indigo-send [-s session] file.pdf|file.png|file.jpg
 #
-# Il file non parte subito: il bot scrive a DavideMark che c'e' una richiesta e lui deve scrivere nel bot la FRASE
-# stampata da questo comando. La frase va comunicata a DavideMark nella risposta della sessione Claude: e' questo che
-# dimostra che la richiesta viene dalla sessione con cui sta parlando. La richiesta scade dopo 10 minuti.
+# The file is not sent at once: the bot tells DavideMark that there is a request, and he must write in the bot the PHRASE
+# printed by this command. The phrase must be given to DavideMark in the reply of the Claude session: this is what
+# proves that the request comes from the session he is talking to. The request expires after 10 minutes.
 #
-# Il tipo si riconosce dal contenuto, non dall'estensione. Arriva come documento, senza compressione di Telegram.
-# Il file viaggia in SSH verso l'utente "indigo-send" di indigo, la cui chiave puo' eseguire solo "indigo receive".
-# Destinazioni provate in ordine (alias SSH): indigo-send (LAN), indigo-send-ts (da fuori casa, passa da homelab).
-# Si possono cambiare con INDIGO_SEND_TARGETS="alias1 alias2".
+# The type is recognised from the content, not from the extension. It arrives as a document, without Telegram compression.
+# The file travels by SSH to the user "indigo-send" of indigo, whose key can only run "indigo receive".
+# Targets tried in order (SSH aliases): indigo-send (LAN), indigo-send-ts (from outside the home, goes through homelab).
+# They can be changed with INDIGO_SEND_TARGETS="alias1 alias2".
 set -euo pipefail
 
 words=(tigre lago nove luna sole mare ponte fiume monte prato stella vento nuvola pietra bosco campo
@@ -20,7 +20,7 @@ words=(tigre lago nove luna sole mare ponte fiume monte prato stella vento nuvol
        specchio lampada orologio violino tamburo fiore seme radice isola)
 
 usage() {
-    echo "Uso: indigo-send [-s sessione] file.pdf|file.png|file.jpg" >&2
+    echo "Usage: indigo-send [-s session] file.pdf|file.png|file.jpg" >&2
     exit 2
 }
 
@@ -35,11 +35,11 @@ shift $((OPTIND - 1))
 [ $# -eq 1 ] || usage
 file=$1
 
-[ -f "$file" ] || { echo "errore: $file non esiste" >&2; exit 1; }
+[ -f "$file" ] || { echo "error: $file does not exist" >&2; exit 1; }
 magic=$(head -c8 "$file" | od -An -tx1 | tr -d ' \n')
 case $magic in
     255044462d*|89504e470d0a1a0a|ffd8ff*) ;;
-    *) echo "errore: $file non e' un PDF, PNG o JPEG" >&2; exit 1 ;;
+    *) echo "error: $file is not a PDF, PNG or JPEG" >&2; exit 1 ;;
 esac
 
 if [ -z "$session" ]; then
@@ -50,7 +50,7 @@ if [ -z "$session" ]; then
     fi
 fi
 
-# Caratteri sicuri per il JSON: il server li ripulisce comunque.
+# Safe characters for the JSON: the server cleans them anyway.
 clean() { printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '_'; }
 
 phrase=""
@@ -69,18 +69,18 @@ for target in ${INDIGO_SEND_TARGETS:-indigo-send indigo-send-ts}; do
     out=$({ printf '%s\n' "$header"; cat "$file"; } | ssh -T -o BatchMode=yes -o ConnectTimeout=5 "$target" 2>&1)
     rc=$?
     set -e
-    # 255 = connessione fallita: si prova la destinazione successiva; ogni altro esito e' una risposta di indigo.
+    # 255 = connection failed: try the next target; any other result is an answer from indigo.
     [ "$rc" -ne 255 ] && break
 done
 
 if [ "$rc" -ne 0 ]; then
-    echo "errore: invio non riuscito: $out" >&2
+    echo "error: sending failed: $out" >&2
     exit 1
 fi
 
 cat <<EOF
-Richiesta inviata (sessione: $session, file: $(basename "$file")).
-FRASE: $phrase
-DavideMark deve scrivere questa frase nel bot Telegram entro 10 minuti per ricevere il PDF.
-Scrivila ora nella tua risposta a DavideMark: il bot non la mostra.
+Request sent (session: $session, file: $(basename "$file")).
+PHRASE: $phrase
+DavideMark must write this phrase in the Telegram bot within 10 minutes to receive the file.
+Write it now in your reply to DavideMark: the bot does not show it.
 EOF

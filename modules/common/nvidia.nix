@@ -14,14 +14,14 @@
   services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.nvidia = {
-    modesetting.enable = true;          # richiesto per Wayland/Niri
-    powerManagement.enable = false;      # non serve, non è un laptop
-    open = false;                        # kernel module proprietario, più stabile del driver open per la serie 40
+    modesetting.enable = true;          # required for Wayland/Niri
+    powerManagement.enable = false;      # not needed, it is not a laptop
+    open = false;                        # proprietary kernel module, more stable than the open driver for the 40 series
     nvidiaSettings = true;
-    # IMPORTANTE: con nix-cachyos-kernel va referenziato così,
-    # non con pkgs.linuxPackages.nvidiaPackages — altrimenti
-    # nix prova a buildare il modulo contro il kernel sbagliato
-    # e i due driver collidono (vedi issue #13 del repo).
+    # IMPORTANT: with nix-cachyos-kernel it must be referenced like this,
+    # not with pkgs.linuxPackages.nvidiaPackages, otherwise
+    # nix tries to build the module against the wrong kernel
+    # and the two drivers collide (see issue #13 of the repo).
     package = config.boot.kernelPackages.nvidiaPackages.stable;
   };
 

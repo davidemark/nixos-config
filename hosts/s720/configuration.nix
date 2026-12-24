@@ -35,8 +35,8 @@
   networking.defaultGateway = "192.168.1.1";
   networking.nameservers = [ "192.168.1.11" "8.8.8.8" ];
 
-  # Il .link di systemd (wakeOnLan.enable) non basta: a runtime la scheda Realtek restava su "Wake-on: d".
-  # Reimposta il WoL a ogni avvio. TLP lo azzerava poco dopo (WOL_DISABLE=Y di default, vedi sotto).
+  # The systemd .link (wakeOnLan.enable) is not enough: at runtime the Realtek card stayed on "Wake-on: d".
+  # It sets WoL again at every boot. TLP reset it a moment later (WOL_DISABLE=Y by default, see below).
   systemd.services.wol-enp1s0 = {
     description = "Enable Wake-on-LAN on enp1s0";
     after = [ "sys-subsystem-net-devices-enp1s0.device" "network-addresses-enp1s0.service" ];
@@ -57,7 +57,7 @@
   services.tailscale.enable = true;
 
   services.tlp.enable = true;
-  # TLP di default spegne il Wake-on-LAN delle schede di rete: qui serve per il risveglio da spento.
+  # By default TLP switches off Wake-on-LAN of the network cards: here it is needed to wake the PC from the off state.
   services.tlp.settings.WOL_DISABLE = "N";
   services.thermald.enable = true;
 

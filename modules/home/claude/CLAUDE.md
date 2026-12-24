@@ -18,7 +18,7 @@ This file is deployed to `~/.claude/CLAUDE.md` on every machine. Source of truth
 5. Before touching any machine, `nixos-config` or the homelab, read `second-brain/00-Overview/06-Infrastructure.md` and
    `second-brain/08-Homelab/00-Homelab.md` (hub, with links to one note per machine): they hold the architecture (hosts, IPs,
    Tailscale, SSH keys and aliases). Every temporary file or backup left outside the scratchpad goes in
-   `second-brain/09-Todo/01-Homelab.md`, section "Pulizie e verifiche", and its line is removed once it is deleted. When the architecture changes, update those notes in the same task.
+   `second-brain/09-Todo/01-Homelab.md`, section "Cleanups and checks", and its line is removed once it is deleted. When the architecture changes, update those notes in the same task.
 
 ## Keep this file current (continuity across PCs)
 - Rules that apply to every machine live HERE or in the second-brain, never only in the local auto-memory
@@ -120,7 +120,7 @@ This file is deployed to `~/.claude/CLAUDE.md` on every machine. Source of truth
   Then I report the session name and `tmux attach -t <host>-<name>`. Standing authorization from DavideMark (2026-10-21).
 - On claude-rc, every time the LXC starts (boot/reboot) all the standard Claude sessions must be reopened in tmux, each with
   `--remote-control`, so DavideMark always sees them online in the app. The list of standard sessions (name, folder) is in the
-  second-brain note `08-Homelab/04-Claude-RC.md`, section "Sessioni Claude su claude-rc (tmux)". Keep that list current when a
+  second-brain note `08-Homelab/04-Claude-RC.md`, section "Claude sessions on claude-rc (tmux)". Keep that list current when a
   session is added or removed. A systemd service (`claude-sessions.service`, code in `bash-scripts/claude-rc/`) does it at boot from
   `/etc/claude-sessions.conf`; to add a session add a line `claude-rc-<name>|dir` there. If it did not run, `systemctl start claude-sessions`.
   From any machine, `crc` (alias, script in `modules/home/scripts.nix`) opens a menu of the claude-rc sessions and attaches
@@ -167,7 +167,7 @@ This file is deployed to `~/.claude/CLAUDE.md` on every machine. Source of truth
   `indigo-send [-s <session>] file.pdf|file.png|file.jpg` (NixOS hosts: `~/.local/bin/indigo-send`, from `modules/home/scripts.nix`, available
   after the next rebuild; claude-rc: `/usr/local/bin/indigo-send`). The session name defaults to the tmux session name.
   Hosts without a key authorized for the `indigo-send` user (the Mac m2, master) cannot use it: say so instead of trying.
-- The file is NOT sent at once. The command prints a **FRASE** (three words) and the bot asks DavideMark to type it. The
+- The file is NOT sent at once. The command prints a **PHRASE** (three Italian words) and the bot asks DavideMark to type it. The
   session MUST write that phrase in its own reply to DavideMark (the conversation text, not only the tool output) and say he
   has 10 minutes to type it in the Indigo bot. That is what proves the request comes from the session he is talking to.
   Never invent the phrase, never send it through another channel, never look for a way around the confirmation.
@@ -178,8 +178,8 @@ This file is deployed to `~/.claude/CLAUDE.md` on every machine. Source of truth
   reply to him. Phrases are never typed or forwarded anywhere else.
 - Send only a file DavideMark asked for or that is the result of the task (PDF, PNG or JPEG, checked by content; images arrive as a
   document, full quality; max 20 MB, at most 5 requests pending). If the
-  command prints `errore: ...`, show it to him and do not retry in a loop.
-- How it works, limits and where the code is: second-brain note `08-Homelab/01-Indigo.md`, section "Invio PDF" (it covers images too).
+  command prints `error: ...`, show it to him and do not retry in a loop.
+- How it works, limits and where the code is: second-brain note `08-Homelab/01-Indigo.md`, section "Sending PDFs" (it covers images too).
 
 ## Code conventions
 - Descriptive names, never shortened (rule from DavideMark, 2026-12-22): every name I choose (users, commands, scripts, modules,

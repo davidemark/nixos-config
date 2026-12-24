@@ -129,7 +129,7 @@
       # Indent lines — mostra le linee di indentazione
       indent-blankline.enable = true;
 
-      # Which-key — mostra i keybind disponibili dopo leader
+      # Which-key: shows the available keybinds after the leader key
       which-key.enable = true;
       
     };

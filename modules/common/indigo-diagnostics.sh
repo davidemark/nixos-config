@@ -1,13 +1,13 @@
 #!/bin/bash
-# indigo-diag: diagnostica di sola lettura di un host, per il bot Indigo (/diagnostics).
-# Si installa come /usr/local/sbin/indigo-diag (root, 755) e si usa come comando forzato in authorized_keys:
+# indigo-diag: read-only diagnostics of a host, for the Indigo bot (/diagnostics).
+# It is installed as /usr/local/sbin/indigo-diag (root, 755) and used as a forced command in authorized_keys:
 #   from="192.168.1.13",command="/usr/local/sbin/indigo-diag",restrict ssh-ed25519 ... davidemark@indigo-diag
-# Non accetta argomenti e ignora SSH_ORIGINAL_COMMAND. Non scrive niente, non riavvia niente. Stampa righe chiave=valore;
-# una chiave che non si riesce a leggere si omette (il bot la mostra come n/d). Formato in indigo/diag.go.
+# It accepts no arguments and ignores SSH_ORIGINAL_COMMAND. It writes nothing and restarts nothing. It prints key=value lines;
+# a key that cannot be read is left out (the bot shows it as n/d). Format in indigo/diag.go.
 export LC_ALL=C PATH=/run/current-system/sw/bin:/usr/sbin:/usr/bin:/sbin:/bin
 unset SSH_ORIGINAL_COMMAND
 
-# Tiene solo caratteri sicuri (nomi di unita', container, sessioni) e al massimo 5 nomi, separati da virgole.
+# It keeps only safe characters (names of units, containers, sessions) and at most 5 names, separated by commas.
 names() { tr -c 'A-Za-z0-9_.:,\n-' '_' | head -n 5 | paste -sd, -; }
 
 echo "uptime_s=$(cut -d. -f1 /proc/uptime)"
@@ -28,7 +28,7 @@ fi
 t=$(cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | sort -n | tail -n1)
 [ -n "$t" ] && echo "temp_max_c=$((t / 1000))"
 
-# Salute della batteria (energia a pieno carico rispetto a quella di progetto) e cicli, se il firmware li espone.
+# Battery health (energy at full charge compared with the design value) and cycles, if the firmware exposes them.
 for b in /sys/class/power_supply/BAT*; do
   [ -d "$b" ] || continue
   awk -v d="$b" 'function rd(f,  v){ if ((getline v < (d "/" f)) > 0) return v+0; return 0 }
@@ -38,7 +38,7 @@ for b in /sys/class/power_supply/BAT*; do
   break
 done
 
-# Memoria ECC (se il kernel la espone): errori corretti e non correggibili dall'avvio.
+# ECC memory (if the kernel exposes it): corrected and uncorrectable errors since boot.
 ce=0; ue=0; ecc=0
 for m in /sys/devices/system/edac/mc/mc[0-9]*; do
   [ -r "$m/ce_count" ] || continue
@@ -46,7 +46,7 @@ for m in /sys/devices/system/edac/mc/mc[0-9]*; do
 done
 [ "$ecc" = 1 ] && echo "ecc_corrected=$ce ecc_uncorrected=$ue"
 
-# Errori di rete sulle schede fisiche (contatori dall'avvio): errori e pacchetti, il bot ne fa il rapporto.
+# Network errors on the physical cards (counters since boot): errors and packets, the bot makes the ratio.
 ne=0; np=0; nn=0
 for i in /sys/class/net/*; do
   case "$(readlink -f "$i")" in */virtual/*) continue ;; esac
@@ -57,8 +57,8 @@ for i in /sys/class/net/*; do
 done
 [ "$nn" = 1 ] && echo "net_errors=$ne net_packets=$np"
 
-# Batteria dei portatili: potenza di scarica in watt, solo mentre scarica e solo se si legge davvero (power_now in
-# microwatt, oppure corrente x tensione). Senza batteria, in carica o a spina: nessuna riga.
+# Battery of the laptops: discharge power in watts, only while discharging and only if it is really readable (power_now in
+# microwatts, or current x voltage). Without a battery, while charging or on the mains: no line.
 for b in /sys/class/power_supply/BAT*; do
   [ "$(cat "$b/status" 2>/dev/null)" = "Discharging" ] || continue
   w=$(awk -v d="$b" 'function rd(f,  v){ if ((getline v < (d "/" f)) > 0) return v+0; return 0 }
@@ -66,12 +66,12 @@ for b in /sys/class/power_supply/BAT*; do
   [ -n "$w" ] && { echo "battery_power_w=$w"; break; }
 done
 
-# Disco (SSD o HDD): stato SMART, usura, ore, temperatura, scritti e errori di media del primo disco fisico NVMe o SATA (non USB). Solo su una
-# macchina vera (non VM o container, dove i dischi sono virtuali) e solo se smartctl si puo' eseguire (serve root):
-# altrimenti "disk_readable=0" e il bot scrive n/d. Nessuna stima: una chiave che non si legge si omette.
+# Disk (SSD or HDD): SMART state, wear, hours, temperature, written data and media errors of the first physical NVMe or SATA disk (not USB). Only on a
+# real machine (not a VM or container, where the disks are virtual) and only if smartctl can be run (root is needed):
+# otherwise "disk_readable=0" and the bot writes n/d. No estimate: a key that cannot be read is left out.
 is_root() { [ "$(id -u)" = 0 ]; }
 is_physical() { command -v systemd-detect-virt >/dev/null && ! systemd-detect-virt -q 2>/dev/null; }
-# Il disco che contiene "/" (anche dietro LVM o LUKS); se non si trova, il primo NVMe o SATA non USB. Anche l'eMMC (hp), non SD.
+# The disk that holds "/" (also behind LVM or LUKS); if it is not found, the first NVMe or SATA that is not USB. Also the eMMC (hp), not SD.
 SYS=${INDIGO_DIAG_SYS:-/sys}
 disk=""
 if is_physical; then
@@ -92,8 +92,8 @@ if [ -n "$disk" ]; then
   emmc=""
   [ "$(cat "$SYS/block/$disk/device/type" 2>/dev/null)" = MMC ] && emmc=1
   if [ -n "$emmc" ]; then
-    # eMMC: niente SMART, ma lo standard JEDEC da sysfs, leggibile senza root. life_time = fascia di usura usata
-    # (0x01 = 0-10%, ... 0x0a = 90-100%, 0x0b = oltre): si da' il limite alto della fascia. pre_eol_info: 1 normale, 2 avviso, 3 urgente.
+    # eMMC: no SMART, but the JEDEC standard from sysfs, readable without root. life_time = wear band used
+    # (0x01 = 0-10%, ... 0x0a = 90-100%, 0x0b = above): the upper limit of the band is given. pre_eol_info: 1 normal, 2 warning, 3 urgent.
     lt=$(cat "$SYS/block/$disk/device/life_time" 2>/dev/null | tr ' ' '\n' | awk '{ v = strtonum($1); if (v > m) m = v } END { print m + 0 }')
     eol=$(awk '{ print strtonum($1) }' "$SYS/block/$disk/device/pre_eol_info" 2>/dev/null)
     smart=$({
@@ -131,8 +131,8 @@ if [ -n "$disk" ]; then
         if (hwr) printf "disk_written_gb=%.1f\n", wr
       }')
   elif [ -r "${INDIGO_DIAG_DISKFILE:-/var/lib/indigo-diagnostics/disk}" ]; then
-    # Senza root: il riassunto che il timer di root scrive ogni giorno (indigo-diagnostics.nix). Solo righe chiave=numero
-    # note, mai smartctl. checked_epoch dice quando; disk_checked_s e' l'eta' in secondi (il bot puo' scartare un dato vecchio).
+    # Without root: the summary that the root timer writes every day (indigo-diagnostics.nix). Only key=number lines,
+    # never smartctl. checked_epoch says when; disk_checked_s is the age in seconds (the bot can discard old data).
     f=${INDIGO_DIAG_DISKFILE:-/var/lib/indigo-diagnostics/disk}
     smart=$(grep -E '^disk_(health_ok|wear_percent|spare_percent|spare_threshold|critical_warning|media_errors|temp_c|power_hours|written_gb)=[0-9.]+( disk_spare_threshold=[0-9.]+)?$' "$f")
     ce=$(sed -n 's/^checked_epoch=\([0-9]*\)$/\1/p' "$f" | head -n1)
@@ -142,12 +142,12 @@ disk_checked_s=$((now - ce))"
   fi
   [ "$(cat "$SYS/block/$disk/queue/rotational" 2>/dev/null)" = 1 ] && echo "disk_hdd=1"
   if [ -n "$smart" ]; then printf '%s\n' "$smart"; else echo "disk_readable=0"; fi
-  # errori di I/O contati dal kernel (dischi SCSI/SATA; valore esadecimale): solo un contatore, senza privilegi
+  # I/O errors counted by the kernel (SCSI/SATA disks; hexadecimal value): only a counter, without privileges
   io=$(cat "$SYS/block/$disk/device/ioerr_cnt" 2>/dev/null)
   [ -n "$io" ] && echo "disk_io_errors=$((io))" 2>/dev/null
 fi
 
-# Proxmox: potenza del pacchetto CPU (RAPL, due letture a 1 s: e' la CPU, non il consumo totale), thin pool, guest e snapshot
+# Proxmox: power of the CPU package (RAPL, two readings 1 s apart: it is the CPU, not the total consumption), thin pool, guests and snapshots
 if command -v pveversion >/dev/null; then
   r=/sys/class/powercap/intel-rapl:0
   if [ -r "$r/energy_uj" ] && [ -r "$r/max_energy_range_uj" ]; then
@@ -159,18 +159,18 @@ if command -v pveversion >/dev/null; then
   fi
   lvs --noheadings --units g --nosuffix -o lv_size,data_percent,metadata_percent pve/data 2>/dev/null | awk '{printf "data_percent=%.1f meta_percent=%.1f free_gb=%.1f ",$2,$3,$1*(100-$2)/100}'
   vgs --noheadings --units g --nosuffix -o vg_free pve 2>/dev/null | awk '{printf "vg_free_gb=%.1f\n",$1}'
-  # pct list e qm list sono lenti (circa 3 s l'uno): una chiamata sola ciascuno
+  # pct list and qm list are slow (about 3 s each): one call each
   cts=$(pct list 2>/dev/null); vms=$(qm list 2>/dev/null)
   stopped=$( { printf '%s\n' "$cts" | awk 'NR>1 && $2!="running"{print "ct"$1}'; printf '%s\n' "$vms" | awk 'NR>1 && $3!="running"{print "vm"$1}'; } )
   running=$( { printf '%s\n' "$cts" | awk 'NR>1 && $2=="running"'; printf '%s\n' "$vms" | awk 'NR>1 && $3=="running"'; } | grep -c .)
   echo "guests_running=$running guests_stopped=$(printf '%s' "$stopped" | grep -c .)"
   [ -n "$stopped" ] && echo "stopped_names=$(printf '%s\n' "$stopped" | names)"
-  # snapshot: sono le sezioni [nome] dei file di configurazione dei guest (veloce, sola lettura)
+  # snapshots: they are the [name] sections of the guest configuration files (fast, read-only)
   snaps=$(cat /etc/pve/lxc/*.conf /etc/pve/qemu-server/*.conf 2>/dev/null | grep -c '^\[')
   echo "snapshots=$snaps"
 fi
 
-# Docker: container fermi o non sani
+# Docker: stopped or unhealthy containers
 if command -v docker >/dev/null && timeout 10 docker info >/dev/null 2>&1; then
   all=$(timeout 10 docker ps -a --format '{{.Names}}|{{.State}}|{{.Status}}' 2>/dev/null)
   bad=$(printf '%s\n' "$all" | awk -F'|' 'NF==3 && ($2!="running" || $3 ~ /unhealthy/){print $1}')
@@ -178,7 +178,7 @@ if command -v docker >/dev/null && timeout 10 docker info >/dev/null 2>&1; then
   [ -n "$bad" ] && echo "bad_names=$(printf '%s\n' "$bad" | names)"
 fi
 
-# claude-rc: sessioni tmux standard (lista in /etc/claude-sessions.conf, righe nome|cartella)
+# claude-rc: standard tmux sessions (list in /etc/claude-sessions.conf, lines name|folder)
 if [ -r /etc/claude-sessions.conf ] && command -v tmux >/dev/null; then
   have=$(tmux ls -F '#S' 2>/dev/null)
   missing=$(grep -v '^[[:space:]]*#' /etc/claude-sessions.conf | cut -d'|' -f1 | grep . | while read -r n; do printf '%s\n' "$have" | grep -qx -- "$n" || echo "$n"; done)
