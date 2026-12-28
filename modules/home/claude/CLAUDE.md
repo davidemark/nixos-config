@@ -70,6 +70,9 @@ This file is deployed to `~/.claude/CLAUDE.md` on every machine. Source of truth
   user data goes on the HDDs, never on the SSD. Detail in the vault: `00-Overview/06-Infrastructure.md`.
 - Limits: never create accounts or registrations; never do anything that could harm him. Submitting applications,
   sending messages and entering credentials stay his own actions. If a browser site permission is refused, stop and tell him.
+- Downloads (rule from DavideMark, 2026-12-28): before downloading or installing anything (models, packages, container images,
+  app runtimes, store paths), tell him the name, the source and the size, and wait for his OK. A general "install X" is not an
+  OK for a specific download: first say exactly what will be downloaded.
 - Wallpapers (rule from DavideMark, 2026-11-16, every session): never read or list the content of the wallpaper folders. Only folder
   names and the structure (e.g. `1920x1080`, `3440x1440`, `safe`, `unsafe`) and counts, never the image file names; do not write
   them anywhere (log, vault, commits, messages, code comments, README).
