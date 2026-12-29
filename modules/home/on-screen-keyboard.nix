@@ -1,4 +1,4 @@
-# On-screen keyboard for the hp tablet (wvkbd, mobile layout), started on request through ~/.local/bin/osk.
+# On-screen keyboard for the hp tablet (wvkbd, mobile layout), started on request through ~/.local/bin/on-screen-keyboard.
 # - the tablet-mode switch of niri (SW_TABLET_MODE, device gpio-keys) shows it on detach and hides it on attach;
 # - Mod+Y shows/hides it, Mod+Shift+Y switches between a tall and a low keyboard (the script restarts wvkbd,
 #   because it cannot change height while running). No edge swipe and no long press, on purpose.
@@ -9,9 +9,9 @@
 { pkgs, ... }:
 
 {
-  home.file.".local/bin/osk" = {
+  home.file.".local/bin/on-screen-keyboard" = {
     executable = true;
-    source = pkgs.replaceVars ../../scripts/home/osk.sh {
+    source = pkgs.replaceVars ../../scripts/home/on-screen-keyboard.sh {
       wvkbd = "${pkgs.wvkbd}/bin/wvkbd-mobintl";
       pkill = "${pkgs.procps}/bin/pkill";
       pgrep = "${pkgs.procps}/bin/pgrep";
@@ -20,13 +20,13 @@
 
   my.niri = {
     extraBinds = [
-      "Mod+Y { spawn \"sh\" \"-c\" \"~/.local/bin/osk toggle\"; }"
-      "Mod+Shift+Y { spawn \"sh\" \"-c\" \"~/.local/bin/osk size\"; }"
+      "Mod+Y { spawn \"sh\" \"-c\" \"~/.local/bin/on-screen-keyboard toggle\"; }"
+      "Mod+Shift+Y { spawn \"sh\" \"-c\" \"~/.local/bin/on-screen-keyboard size\"; }"
     ];
     extraConfig = [
       "switch-events {"
-      "    tablet-mode-on { spawn \"sh\" \"-c\" \"~/.local/bin/osk show; pgrep waybar >/dev/null || exec waybar\"; }"
-      "    tablet-mode-off { spawn \"sh\" \"-c\" \"~/.local/bin/osk hide\"; }"
+      "    tablet-mode-on { spawn \"sh\" \"-c\" \"~/.local/bin/on-screen-keyboard show; pgrep waybar >/dev/null || exec waybar\"; }"
+      "    tablet-mode-off { spawn \"sh\" \"-c\" \"~/.local/bin/on-screen-keyboard hide\"; }"
       "}"
     ];
   };

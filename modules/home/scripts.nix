@@ -18,9 +18,9 @@
 
   # Mod+I: CPU, memory, disk (and battery/temperature where the PC has them) as a mako popup for a
   # few seconds. They are not in the waybar any more. The fixed id makes a second press replace it.
-  home.file.".local/bin/sysinfo-popup" = {
+  home.file.".local/bin/system-information-popup" = {
     executable = true;
-    source = pkgs.replaceVars ../../scripts/home/sysinfo-popup.sh {
+    source = pkgs.replaceVars ../../scripts/home/system-information-popup.sh {
       notify_send = "${pkgs.libnotify}/bin/notify-send";
     };
   };

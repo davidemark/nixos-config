@@ -1,7 +1,7 @@
 # Waybar config, one module for every host (style: waybar-style.nix). Same layout everywhere:
 #   workspaces | clock | [brightness] volume (slider on hover) [microphone, wheel changes the volume] [bluetooth] [network] [temperature] [battery]
 # Modules that depend on the hardware are switched on per host with my.waybar.*. CPU, memory and
-# disk are not in the bar: the Mod+I popup (sysinfo-popup, scripts.nix) shows them for a few seconds.
+# disk are not in the bar: the Mod+I popup (system-information-popup, scripts.nix) shows them for a few seconds.
 { config, lib, ... }:
 
 let
@@ -56,7 +56,7 @@ let
     position = "top";
     height = 32;
     spacing = 4;
-    modules-left = [ "niri/workspaces" ] ++ lib.optionals cfg.touchButtons [ "custom/term" "custom/grid" "custom/launcher" "custom/osk" ];
+    modules-left = [ "niri/workspaces" ] ++ lib.optionals cfg.touchButtons [ "custom/term" "custom/grid" "custom/launcher" "custom/on-screen-keyboard" ];
     modules-center = [ "clock" ];
     modules-right = withSeps;
 
@@ -71,7 +71,7 @@ let
     "custom/term" = { format = ""; tooltip = false; on-click = "foot"; };
     "custom/grid" = { format = "󰕰"; tooltip = false; on-click = "~/.local/bin/term-grid 2x2"; };
     "custom/launcher" = { format = "󰀻"; tooltip = false; on-click = "fuzzel"; };
-    "custom/osk" = { format = "󰌌"; tooltip = false; on-click = "~/.local/bin/osk toggle"; };
+    "custom/on-screen-keyboard" = { format = "󰌌"; tooltip = false; on-click = "~/.local/bin/on-screen-keyboard toggle"; };
 
     clock = {
       format = "{:%H:%M}";

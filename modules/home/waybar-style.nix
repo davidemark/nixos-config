@@ -29,13 +29,13 @@
     }
 
     /* touch buttons (my.waybar.touchButtons): big enough for a finger */
-    #custom-term, #custom-grid, #custom-launcher, #custom-osk {
+    #custom-term, #custom-grid, #custom-launcher, #custom-on-screen-keyboard {
       font-size: 20px;
       padding: 0 16px;
       color: #8caaee;
     }
 
-    #custom-term:hover, #custom-grid:hover, #custom-launcher:hover, #custom-osk:hover {
+    #custom-term:hover, #custom-grid:hover, #custom-launcher:hover, #custom-on-screen-keyboard:hover {
       background: rgba(140, 170, 238, 0.2);
     }
 

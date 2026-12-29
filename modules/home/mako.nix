@@ -1,4 +1,4 @@
-# mako notifications: colours and the sysinfo popup rule.
+# mako notifications: colours and the system information popup rule.
 { ... }:
 {
   services.mako = {
@@ -17,7 +17,7 @@
       default-timeout = 5000;
     };
     extraConfig = ''
-      [app-name=sysinfo]
+      [app-name=system-information]
       height=220
 
       [urgency=low]

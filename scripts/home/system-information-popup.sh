@@ -25,5 +25,5 @@ for h in /sys/class/hwmon/hwmon*; do
   esac
 done
 
-exec @notify_send@ -a sysinfo -t 8000 \
-  -h string:x-canonical-private-synchronous:sysinfo "System" "$(printf '%b' "$body")"
+exec @notify_send@ -a system-information -t 8000 \
+  -h string:x-canonical-private-synchronous:system-information "System" "$(printf '%b' "$body")"
