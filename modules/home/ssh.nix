@@ -36,6 +36,10 @@
       jobfinch = { HostName = "192.168.1.15"; User = "jobfinch"; };
       "jobfinch-ts" = { HostName = "192.168.1.15"; User = "jobfinch"; ProxyJump = "homelab-ts"; };
 
+      # asset-watch container on the Zimablade (same style as jobfinch: user asset-watch).
+      asset-watch = { HostName = "192.168.1.16"; User = "asset-watch"; };
+      "asset-watch-ts" = { HostName = "192.168.1.16"; User = "asset-watch"; ProxyJump = "homelab-ts"; };
+
       zimablade = { HostName = "192.168.1.10"; User = "root"; };
       "zimablade-ts" = { HostName = "192.168.1.10"; User = "root"; ProxyJump = "homelab-ts"; };
 
