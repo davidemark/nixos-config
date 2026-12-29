@@ -1,13 +1,16 @@
 { lib, config, pkgs, ... }:
 let
   cfg = config.my.indigoDiagnostics;
-  # Key of the tools container, the relay for the bot's /diagnostics (bot -> tools -> PC). Its own key, used for nothing else.
-  toolsDiagKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINpmw7cHPWbkDjB8DXUer8XwCGLG7gIDddW0PqqaTDUP davidemark@tools-diag";
-  # Own key of the new relay user on tools (phase 1 of the rename, 2026-12-22). Public key, not a secret.
-  toolsDiagnosticsKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHBKWlJSHtANvxs05vnXSXwr2FWrxjcLNULRNqrhmMUC davidemark@tools-diagnostics";
-  script = pkgs.writeShellScript "indigo-diag" (builtins.readFile ./indigo-diagnostics.sh);
-  # Same script under the full name, for the new user (rename in phases, see the vault note 08-Homelab/01-Indigo).
-  scriptFull = pkgs.writeShellScript "indigo-diagnostics" (builtins.readFile ./indigo-diagnostics.sh);
+  # The diagnostics script of the Indigo bot, under its full name (the user indigo-diagnostics runs it).
+  diagnosticsScript = pkgs.writeShellScript "indigo-diagnostics" (builtins.readFile ./indigo-diagnostics.sh);
+  # The same script for the OLD user indigo-diag. LEGACY: the old user, its group, its two keys and this script are
+  # removed in the last phase of the rename (phase c), once the bot and tools use the new user and DavideMark agrees.
+  legacyScript = pkgs.writeShellScript "indigo-diag" (builtins.readFile ./indigo-diagnostics.sh);
+  # Key of the tools container for the new user (the relay for the bot's /diagnostics: bot -> tools -> PC).
+  # Public key, not a secret. Used for nothing else.
+  toolsKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHBKWlJSHtANvxs05vnXSXwr2FWrxjcLNULRNqrhmMUC davidemark@tools-diagnostics";
+  # LEGACY: key of the same relay for the old user indigo-diag.
+  legacyToolsKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINpmw7cHPWbkDjB8DXUer8XwCGLG7gIDddW0PqqaTDUP davidemark@tools-diag";
 in
 {
   options.my.indigoDiagnostics.toolsFrom = lib.mkOption {
@@ -45,7 +48,7 @@ in
       script = ''
         out=/var/lib/indigo-diagnostics
         tmp=$(mktemp "$out/disk.XXXXXX")
-        ${script} | grep -E '^disk_(health_ok|wear_percent|spare_percent|spare_threshold|critical_warning|media_errors|temp_c|power_hours|written_gb)=[0-9.]+( disk_spare_threshold=[0-9.]+)?$' > "$tmp" || true
+        ${diagnosticsScript} | grep -E '^disk_(health_ok|wear_percent|spare_percent|spare_threshold|critical_warning|media_errors|temp_c|power_hours|written_gb)=[0-9.]+( disk_spare_threshold=[0-9.]+)?$' > "$tmp" || true
         if [ -s "$tmp" ]; then
           echo "checked_epoch=$(date +%s)" >> "$tmp"
           chmod 644 "$tmp"
@@ -66,7 +69,7 @@ in
     };
 
     # Read-only host diagnostics for the Indigo bot (/diagnostics). Forced command, no shell access.
-    # indigo-diagnostics.sh is a copy of host/indigo-diag in the indigo repo: keep the two equal.
+    # LEGACY user indigo-diag (removed in phase c of the rename). indigo-diagnostics.sh is a copy of host/indigo-diagnostics in the indigo repo: keep the two equal.
     users.groups.indigo-diag = { };
     users.users.indigo-diag = {
       isSystemUser = true;
@@ -76,9 +79,9 @@ in
       openssh.authorizedKeys.keys =
         # the bot straight from the LAN: stays on a host until the tools relay is proven live there (my.indigoDiagnostics.botLanKey)
         lib.optional cfg.botLanKey
-          ''from="192.168.1.13",command="${script}",restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHfrXb33wwICbnqmr3Sww6abbuU7qwsYavNwE8mBnOhj davidemark@indigo-diag''
+          ''from="192.168.1.13",command="${legacyScript}",restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHfrXb33wwICbnqmr3Sww6abbuU7qwsYavNwE8mBnOhj davidemark@indigo-diag''
       ++ lib.optional (cfg.toolsFrom != null)
-        ''from="${cfg.toolsFrom}",command="${script}",restrict ${toolsDiagKey}'';
+        ''from="${cfg.toolsFrom}",command="${legacyScript}",restrict ${legacyToolsKey}'';
     };
   }
 
@@ -93,7 +96,7 @@ in
         shell = pkgs.bash;          # sshd runs the forced command through the user's shell: nologin would refuse it
         hashedPassword = "*";       # no password login, but not "locked" for sshd
         openssh.authorizedKeys.keys = [
-          ''from="${cfg.toolsFrom}",command="${scriptFull}",restrict ${toolsDiagnosticsKey}''
+          ''from="${cfg.toolsFrom}",command="${diagnosticsScript}",restrict ${toolsKey}''
         ];
       };
     })
