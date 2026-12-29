@@ -3,14 +3,9 @@ let
   cfg = config.my.indigoDiagnostics;
   # The diagnostics script of the Indigo bot, under its full name (the user indigo-diagnostics runs it).
   diagnosticsScript = pkgs.writeShellScript "indigo-diagnostics" (builtins.readFile ./indigo-diagnostics.sh);
-  # The same script for the OLD user indigo-diag. LEGACY: the old user, its group, its two keys and this script are
-  # removed in the last phase of the rename (phase c), once the bot and tools use the new user and DavideMark agrees.
-  legacyScript = pkgs.writeShellScript "indigo-diag" (builtins.readFile ./indigo-diagnostics.sh);
   # Key of the tools container for the new user (the relay for the bot's /diagnostics: bot -> tools -> PC).
   # Public key, not a secret. Used for nothing else.
   toolsKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHBKWlJSHtANvxs05vnXSXwr2FWrxjcLNULRNqrhmMUC davidemark@tools-diagnostics";
-  # LEGACY: key of the same relay for the old user indigo-diag.
-  legacyToolsKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINpmw7cHPWbkDjB8DXUer8XwCGLG7gIDddW0PqqaTDUP davidemark@tools-diag";
 in
 {
   options.my.indigoDiagnostics.toolsFrom = lib.mkOption {
@@ -18,12 +13,6 @@ in
     # Same method on every host (decision of DavideMark, 2026-12-24): the LAN address of the tools container and the Tailscale range.
     default = "192.168.1.14,100.64.0.0/10"; # secrets-ok: the CGNAT range, not an address
     description = "Value of from= for the tools container key (comma separated sshd patterns, CIDR allowed). null: the key is not authorized on this host.";
-  };
-
-  options.my.indigoDiagnostics.botLanKey = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "Authorize the bot's own key from the LAN. Off where the tools relay is proven live (soyo).";
   };
 
   config = lib.mkMerge [ {
@@ -67,27 +56,10 @@ in
         RandomizedDelaySec = "30min";
       };
     };
-
-    # Read-only host diagnostics for the Indigo bot (/diagnostics). Forced command, no shell access.
-    # LEGACY user indigo-diag (removed in phase c of the rename). indigo-diagnostics.sh is a copy of host/indigo-diagnostics in the indigo repo: keep the two equal.
-    users.groups.indigo-diag = { };
-    users.users.indigo-diag = {
-      isSystemUser = true;
-      group = "indigo-diag";
-      shell = pkgs.bash;          # sshd runs the forced command through the user's shell: nologin would refuse it
-      hashedPassword = "*";       # no password login, but not "locked" for sshd
-      openssh.authorizedKeys.keys =
-        # the bot straight from the LAN: stays on a host until the tools relay is proven live there (my.indigoDiagnostics.botLanKey)
-        lib.optional cfg.botLanKey
-          ''from="192.168.1.13",command="${legacyScript}",restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHfrXb33wwICbnqmr3Sww6abbuU7qwsYavNwE8mBnOhj davidemark@indigo-diag''
-      ++ lib.optional (cfg.toolsFrom != null)
-        ''from="${cfg.toolsFrom}",command="${legacyScript}",restrict ${legacyToolsKey}'';
-    };
   }
 
-    # Phase (a) of the rename to full names: the new user next to the old one, same restrictions (forced read-only
-    # command, restrict, from=). Only the key of the new tools relay user (the bot goes through tools); the old user keeps its keys until
-    # the bot and tools have moved to the new name and DavideMark agrees to remove it.
+    # Read-only host diagnostics for the Indigo bot (/diagnostics): bot -> tools -> PC. Forced read-only command, restrict,
+    # from= the tools container. indigo-diagnostics.sh is a copy of host/indigo-diagnostics in the indigo repo: keep the two equal.
     (lib.mkIf (cfg.toolsFrom != null) {
       users.groups.indigo-diagnostics = { };
       users.users.indigo-diagnostics = {
