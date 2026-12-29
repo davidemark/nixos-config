@@ -55,7 +55,7 @@ build-for hp       # on the build PC: git pull, then builds the system of the hp
 apply-from soyo    # on the hp: copies it from the soyo and prepares the next boot
 ```
 
-`apply-from` asks before copying and before the reboot, refuses a system built for another host, and checks the free space. The copy runs as root with `--no-check-sigs`, because the built path is not signed. When it is done, remove `~/hp-system` on the build PC and run `nix-clean`.
+`apply-from` asks before copying and before the reboot. It refuses a system built for another host and checks the free space. The copy runs as root with `--no-check-sigs`, because the built path is not signed. When it is done, remove `~/hp-system` on the build PC and run `nix-clean`.
 
 For a quick check without building anything, `nix eval` as shown above is enough.
 
@@ -65,7 +65,9 @@ Writes to the 29 GB eMMC are kept low, and the system stays on it: weekly `fstri
 
 ### On-screen keyboard and microphone keys (hp)
 
-`modules/home/osk.nix` runs [wvkbd](https://github.com/jjsullivan5196/wvkbd) (mobile layout) on request through the `osk` command: `osk show|hide|toggle|size|status`. niri shows it when the keyboard is detached (the tablet-mode switch) and hides it when the keyboard is attached. `size` switches between a tall and a low keyboard; wvkbd cannot resize while it runs, so the script restarts it. The heights are set at the top of `scripts/home/osk.sh`. There is no edge swipe and no long press, on purpose.
+`modules/home/on-screen-keyboard.nix` runs [wvkbd](https://github.com/jjsullivan5196/wvkbd) (mobile layout) on request through the `on-screen-keyboard` command: `on-screen-keyboard show|hide|toggle|size|status`.
+
+niri shows it when the keyboard is detached (the tablet-mode switch) and hides it when the keyboard is attached. `size` switches between a tall and a low keyboard. wvkbd cannot resize while it runs, so the script restarts it. The heights are set at the top of `scripts/home/on-screen-keyboard.sh`. There is no edge swipe and no long press, on purpose.
 
 With `Shift` held, the hp keyboard sends `F6`, `F7` and `F8` instead of the XF86 audio keys, so the shared microphone bindings do not fire there. The hp has its own: `Shift+F6` mutes the microphone, `Shift+F7` lowers it and `Shift+F8` raises it (tested on the hp).
 
@@ -75,7 +77,7 @@ With `Shift` held, the hp keyboard sends `F6`, `F7` and `F8` instead of the XF86
 - **Lock and idle**: the screen locks after 3 minutes and the monitors turn off after 4. Every PC also shows a `cmatrix` screensaver after 2 minutes (`my.idle.screensaver = false` turns it off). A playing video or a call keeps the screen on, and the screen always locks before sleep. The `t480` also suspends after 5 minutes idle, only on battery.
 - **Audio**: PipeWire. The mute state is set at every login (the `t480` starts muted).
 - **Development**: Go, JDK 25 with Maven, Node.js, Python, Neovim configured through [nixvim](https://github.com/nix-community/nixvim), VS Code with one shared list of extensions, Podman with Docker compatibility.
-- **C**: on every PC, `modules/home/c-dev.nix` adds `gcc`, `gnumake`, `gdb`, `pkg-config` and `bear` (for `compile_commands.json`: `bear -- make`), and clangd as the C language server in Neovim. clangd comes from `clang-tools` (about 2 GiB) and is on by default; a host turns it off with `my.c.clangd = false`. `Space d g` starts `Termdebug`, gdb inside Neovim. Treesitter already has the C grammar.
+- **C**: on every PC, `modules/home/c-dev.nix` adds `gcc`, `gnumake`, `gdb`, `pkg-config` and `bear` (for `compile_commands.json`: `bear -- make`). It also adds clangd as the C language server in Neovim. clangd comes from `clang-tools` (about 2 GiB) and is on by default. A host turns it off with `my.c.clangd = false`. `Space d g` starts `Termdebug`, gdb inside Neovim. Treesitter already has the C grammar.
 - **Gaming**: Steam, gamescope, gamemode, MangoHud, Lutris, Heroic and OpenMW. `master` uses the proprietary NVIDIA driver and the CachyOS kernel.
 - **Local LLMs**: Ollama listening on localhost only; models are pulled by hand.
 - **SSH**: one list of public keys shared by all PCs, and the same host aliases everywhere (`<name>` on the home network, `<name>-ts` through Tailscale).
@@ -117,7 +119,7 @@ The scripts are plain files in `scripts/home/`, installed in `~/.local/bin` by h
 | `build-for <host>` / `apply-from <builder>` | builds the system of another PC here, then (run on that PC) copies it and prepares the next boot; for PCs too small to build for themselves |
 | `nix-clean` | deletes old system generations, keeping the current and the previous one, then collects garbage. `-y` skips the question |
 | `wol <name>` | wakes a PC with Wake-on-LAN; `wol -l` lists the names. The list with the hardware addresses is a local file, never committed |
-| `osk show\|hide\|toggle\|size\|status` | on-screen keyboard (`hp` only, see [above](#on-screen-keyboard-and-microphone-keys-hp)) |
+| `on-screen-keyboard show\|hide\|toggle\|size\|status` | on-screen keyboard (`hp` only, see [above](#on-screen-keyboard-and-microphone-keys-hp)) |
 | `crc [name]` | attaches to the tmux sessions on my development server |
 | `indigo-send <file>` | sends a PDF or an image to my Telegram bot, after a confirmation |
 | `kafka-up`, `kafka-ui-up`, `kafka-down` | local Kafka broker with Podman (hosts with the Kafka helpers) |
@@ -136,7 +138,9 @@ modules/
   common/                      # system modules
     workstation.nix            # user, lock screen, SSH keys, passwordless poweroff (every host)
     base.nix dev.nix audio.nix fonts.nix portal.nix      # every host
-    ssh-keys.nix               # the public keys every PC accepts
+    ssh-keys.nix               # the public keys every PC accepts (SSH takes keys only, no passwords)
+    static-network.nix         # fixed LAN address on the wired card (my.staticNetwork.*)
+    wake-on-lan.nix            # Wake-on-LAN on the wired card (my.wakeOnLan.*)
     telegram.nix tor-browser.nix steam.nix gaming.nix    # optional
     bluetooth.nix nvidia.nix ollama.nix                  # optional
     remote-shutdown-key.nix indigo-diagnostics.nix # remote control from my home bot
@@ -144,7 +148,7 @@ modules/
     base.nix                   # what every host has: bash, ssh, git, foot, mako, lock, scripts, ...
     niri.nix waybar.nix waybar-style.nix                 # desktop
     neovim.nix c-dev.nix vscode.nix java-lsp.nix kafka-dev.nix   # development
-    osk.nix                                              # on-screen keyboard (hp)
+    on-screen-keyboard.nix                               # on-screen keyboard (hp)
 scripts/
   home/                        # scripts installed into ~/.local/bin
   check-secrets.sh install-hooks.sh                      # public repo checks
@@ -157,6 +161,7 @@ Differences between hosts are options, not copies:
 | Option | Sets |
 |---|---|
 | `my.niri.*` | screen outputs, touchpad, extra key bindings, startup commands and extra top-level blocks |
+| `my.staticNetwork.*`, `my.wakeOnLan.*` | wired interface and fixed address; Wake-on-LAN interface |
 | `my.waybar.*` | which modules are shown, network interfaces, temperature sensor |
 | `my.idle.screensaver` | the screensaver before the lock (on by default) |
 | `my.idle.suspendOnBattery` | suspend when idle on battery |
@@ -171,7 +176,7 @@ Differences between hosts are options, not copies:
 2. In `configuration.nix`, import `workstation.nix`, `base.nix` and the other common modules the host needs, and set `networking.hostName`.
 3. In `home.nix`, import `modules/home/base.nix` and `neovim.nix`, plus the optional modules (niri, waybar, VS Code, ...), and set the `my.*` options.
 4. Register it in `flake.nix`: `<name> = mkHost "<name>" [ ];`.
-5. Add its public SSH key to `modules/common/ssh-keys.nix` and its alias to `modules/home/ssh.nix`.
+5. Add its public SSH key to `modules/common/ssh-keys.nix` BEFORE the first install, because SSH takes keys only. Add its alias to `modules/home/ssh.nix`.
 
 ## Public repo checks
 
