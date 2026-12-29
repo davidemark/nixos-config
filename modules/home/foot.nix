@@ -1,5 +1,5 @@
 # foot terminal: font and Catppuccin Frappe colours.
-{ config, pkgs, ... }:
+{ config, ... }:
 {
   home.file.".config/foot/foot.ini".text = ''
     [main]

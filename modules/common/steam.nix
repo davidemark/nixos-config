@@ -1,4 +1,4 @@
-# Steam client (t480, master). Extras for strong machines (Remote Play ports, gamescope, gamemode, launchers) are in gaming.nix.
+# Steam client (t480, master, soyo). Extras for strong machines (Remote Play ports, gamescope, gamemode, launchers) are in gaming.nix.
 { ... }:
 
 {

@@ -1,4 +1,4 @@
-# Java language server in Neovim (t480, s720): nvim-jdtls with jdt-language-server, Lombok and
+# Java language server in Neovim (t480, s720, soyo): nvim-jdtls with jdt-language-server, Lombok and
 # formatting by jdtls. No debugger and no JUnit plugin here: debugging is done in VS Code, tests
 # run with Space t t (mvn test in a terminal split).
 { config, lib, pkgs, ... }:

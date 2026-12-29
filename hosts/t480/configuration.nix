@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   imports = [
@@ -85,12 +85,6 @@
     STOP_CHARGE_THRESH_BAT1 = 80;
   };
   services.thermald.enable = true;
-
-  # VMs (virt-manager + libvirt), disabled 2026-10-23: only a win98 VM, unused since July.
-  # Uncomment these three lines and add "libvirtd" to extraGroups to bring them back.
-  # virtualisation.libvirtd.enable = true;
-  # virtualisation.spiceUSBRedirection.enable = true;
-  # programs.virt-manager.enable = true;
 
   # Electron apps (vscode, obsidian) use the Wayland backend instead of X11 through xwayland-satellite.
   # Needs a new login to take effect.

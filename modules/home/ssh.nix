@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, ... }:
 
 # SSH client config for the homelab and the PCs, imported by every host (modules/home/base.nix). Each host has two names:
 #   <name>     LAN address, works at home

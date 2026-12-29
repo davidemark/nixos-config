@@ -1,4 +1,4 @@
-# Local Kafka broker for the machines used for coding (t480, s720): the broker and the demo project
+# Local Kafka broker for the machines used for coding (t480, s720, soyo): the broker and the demo project
 # live in the playground-java repo. Start it only when needed (see playground-java/kafka/README.md).
 { ... }:
 

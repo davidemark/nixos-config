@@ -1,5 +1,5 @@
 # System fonts.
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 {
   fonts.packages = with pkgs; [
     nerd-fonts.jetbrains-mono

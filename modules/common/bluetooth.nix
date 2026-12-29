@@ -1,5 +1,5 @@
 # Bluetooth stack and tools (off at boot), for the hosts with a Bluetooth adapter.
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   hardware.bluetooth.enable = true;

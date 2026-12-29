@@ -207,7 +207,7 @@ in
       example = "intel_backlight";
       description = "Backlight device for the brightness module and slider (name in /sys/class/backlight). Null: waybar chooses.";
     };
-    microphone = lib.mkEnableOption "microphone module (hosts with a microphone: t480, hp)";
+    microphone = lib.mkEnableOption "microphone module (hosts with a microphone: t480, hp, master)";
     bluetooth = lib.mkEnableOption "bluetooth module";
     battery = lib.mkEnableOption "battery module";
     touchButtons = lib.mkEnableOption "touch buttons on the left of the bar: terminal, 2x2 terminal grid, launcher, on-screen keyboard (the hp tablet)";

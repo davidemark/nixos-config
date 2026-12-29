@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ ... }:
 
 {
   imports = [
@@ -27,7 +27,7 @@
     "Shift+F8 allow-when-locked=true { spawn \"sh\" \"-c\" \"wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%+ -l 1.0\"; }"
   ];
 
-  # Interfaces not verified yet: one generic network module; temperature left off until checked
+  # Network interfaces and the CPU temperature sensor are not read on the hp yet: the bar uses one generic network module and no temperature
   my.waybar = {
     backlight = true;
     microphone = true;

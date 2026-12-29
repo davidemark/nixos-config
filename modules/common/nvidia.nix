@@ -10,7 +10,7 @@
   nix.settings.substituters = [ "https://cache.lantian.pub/lantian" ];
   nix.settings.trusted-public-keys = [ "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=" ];
 
-  # Driver NVIDIA proprietario — necessario per RTX 4070, no nouveau
+  # Proprietary NVIDIA driver, needed for the RTX 4070 (no nouveau)
   services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.nvidia = {

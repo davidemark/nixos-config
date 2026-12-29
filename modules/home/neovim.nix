@@ -1,5 +1,5 @@
 # Neovim through nixvim: options, plugins, language servers and keymaps (Java extras are in java-lsp.nix).
-{ config, pkgs, ... }:
+{ ... }:
 
 {
   programs.nixvim = {
@@ -99,7 +99,7 @@
         };
       };
 
-      # Sorgente LSP per cmp
+      # LSP source for cmp
       cmp-nvim-lsp.enable = true;
       cmp-buffer.enable = true;
       cmp-path.enable = true;

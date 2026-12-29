@@ -46,7 +46,7 @@
     dockerCompat = true;
     defaultNetwork.settings.dns_enabled = true;
   };
-  
+
   # Registries tried for short image names (e.g. `podman pull alpine`)
   virtualisation.containers.registries.settings.unqualified-search-registries = [
     "docker.io"

@@ -1,5 +1,5 @@
 # GTK theme, icons and cursor (Catppuccin Frappe, Papirus).
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 {
   gtk = {
     enable = true;

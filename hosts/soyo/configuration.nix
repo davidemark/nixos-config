@@ -1,5 +1,5 @@
 # SOYO M5 mini PC (Ryzen 3 4300U, Radeon Vega, 16 GB): small desktop for coding, games and experiments.
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   imports = [

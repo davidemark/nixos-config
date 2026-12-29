@@ -6,7 +6,7 @@
 #   The check is "pgrep waybar" without -x on purpose: NixOS runs waybar as ".waybar-wrapped", so an exact name match
 #   never finds it and every detach opened one more bar (seen on the hp, 2026-12-24).
 # wvkbd has no key that hides itself (its keyboard key only switches layers): hide it with Mod+Y or by attaching the keyboard.
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   home.file.".local/bin/osk" = {

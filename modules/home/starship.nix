@@ -1,5 +1,5 @@
 # Starship prompt.
-{ config, pkgs, ... }:
+{ ... }:
 
 {
   # Light prompt: user@host, directory, git branch and state, no modules for the languages

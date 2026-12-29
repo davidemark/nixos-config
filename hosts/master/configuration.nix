@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ./hardware-configuration.nix
@@ -75,7 +75,4 @@
   # the service and Vulkan sees only the integrated GPU: ollama ran 100% on the CPU. Outside the sandbox the same binary
   # finds the RTX 4070. Add the two missing device groups (the list is merged with the module's one).
   systemd.services.ollama.serviceConfig.DeviceAllow = [ "char-nvidia" "char-nvidia-modeset" ];
-
-  # The Indigo bot's /diagnostics reaches this PC through the tools container: from the LAN or, when the PC is on a
-  # hotspot, through Tailscale (the whole range, never a single address).
 }
