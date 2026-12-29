@@ -22,23 +22,8 @@
 
   networking.hostName = "t480";
 
-  # Static IP — ThinkPad T480 ethernet is typically enp0s31f6, verify with: ip link show
-  networking.networkmanager.unmanaged = [ "interface-name:enp0s31f6" ];
-  networking.interfaces.enp0s31f6 = {
-    useDHCP = false;
-    ipv4.addresses = [{ address = "192.168.1.102"; prefixLength = 24; }];
-  };
-  networking.defaultGateway = "192.168.1.1";
-  # With the cable unplugged, the static routes above stay in the table with metric 0 and win
-  # over Wi-Fi (metric 600), killing IPv4. Tell the kernel to skip routes on a link that is down.
-  boot.kernel.sysctl = {
-    "net.ipv4.conf.all.ignore_routes_with_linkdown" = 1;
-    "net.ipv4.conf.default.ignore_routes_with_linkdown" = 1;
-    "net.ipv4.conf.enp0s31f6.ignore_routes_with_linkdown" = 1;
-  };
-  networking.nameservers = [ "192.168.1.11" "8.8.8.8" ];
-
-  services.tailscale.enable = true;
+  # Fixed address on the wired card (the ThinkPad T480 ethernet is enp0s31f6, see `ip link show`).
+  my.staticNetwork = { interface = "enp0s31f6"; address = "192.168.1.102"; };
 
   # Speakers and microphone start muted at every login; the XF86AudioMute and XF86AudioMicMute keys (and Shift+XF86AudioMute for the mic) unmute them.
   my.audio.startMuted = true;
@@ -85,10 +70,6 @@
     STOP_CHARGE_THRESH_BAT1 = 80;
   };
   services.thermald.enable = true;
-
-  # Electron apps (vscode, obsidian) use the Wayland backend instead of X11 through xwayland-satellite.
-  # Needs a new login to take effect.
-  environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
   environment.systemPackages = with pkgs; [
     brightnessctl

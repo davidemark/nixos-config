@@ -25,6 +25,13 @@
   programs.niri.enable = true;
   programs.dconf.enable = true;
 
+  # Tailscale on every workstation (the login is done by hand once: `sudo tailscale up`).
+  services.tailscale.enable = true;
+
+  # Electron apps (VS Code, Obsidian, Telegram) use the Wayland backend instead of X11 through xwayland-satellite.
+  # Needs a new login to take effect.
+  environment.sessionVariables.NIXOS_OZONE_WL = "1";
+
   services.openssh = {
     enable = true;
     settings.PasswordAuthentication = true;
