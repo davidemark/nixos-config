@@ -32,9 +32,14 @@
   # Needs a new login to take effect.
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
+  # SSH logins with keys only (the shared key list is in ssh-keys.nix). A new PC adds its public key there before
+  # its first install, because without a key nobody can log in over the network, only on the console.
   services.openssh = {
     enable = true;
-    settings.PasswordAuthentication = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+    };
   };
 
   hardware.graphics = {
